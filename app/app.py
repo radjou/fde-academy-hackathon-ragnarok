@@ -33,7 +33,7 @@ def health():
     ready=(DATA_DIR/"database/lanesure_claims.db").is_file() and (DATA_DIR/"documents").is_dir()
     return JSONResponse({"status":"ok" if ready else "missing_private_input","mode":"read-only"},status_code=200 if ready else 503)
 @app.post("/ask",response_model=Answer)
-def ask(req:Ask):return handle(req)
+def ask(req:Ask,response:Response):return handle(req,response)
 if __name__=="__main__":
     import uvicorn
     uvicorn.run(app,host="0.0.0.0",port=int(os.environ.get("PORT","8000")))
