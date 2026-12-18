@@ -11,6 +11,7 @@ We retain the official RAGnarök starter and scorer unchanged where appropriate.
 | Tesseract | https://github.com/tesseract-ocr/tesseract | Existing offline OCR. |
 | FastAPI | https://github.com/fastapi/fastapi | Official starter API contract. |
 | python-docx / openpyxl | https://github.com/python-openxml/python-docx / https://openpyxl.readthedocs.io/ | Existing Word/Excel extraction. |
+| Qwen3.8 27B | https://openrouter.ai/qwen/qwen3.8-27b:free | Configured as the primary hosted, free, open-weight answer model through OpenRouter's OpenAI-compatible API. The model is optional, can be rate-limited/unavailable, and has not yet been validated against this project's independent answer-quality checks. Confirm the model's license and terms before redistribution or self-hosting. |
 
 Considered but not adopted wholesale: RAGFlow, Docling, Haystack, insurance claims RAG prototypes, Guardrails AI/Presidio. These have overlapping capabilities but a migration would risk our tested baseline and undermine exact claim-specific guards. No code copied from those application repositories. No claim of optional model benchmark until the required model/dependencies are available and measured.
 
