@@ -106,6 +106,17 @@ def answer_from_evidence(question,chunks,deadline):
                 and (value is None or type(value) in (str,int,float))
                 and (not isinstance(value,float) or math.isfinite(value))):
                 resolved=list(dict.fromkeys(source_by_id.get(x,x) for x in sources))
+                # Some structured completions echo the question in the prose
+                # field while returning the actual short answer in value. Do
+                # not invent a new answer; render only the supplied scalar.
+                normalize=lambda t:re.sub(r"\s+"," ",str(t)).strip().rstrip("?.!").casefold()
+                if normalize(answer)==normalize(question):
+                    if refused or value is None or not str(value).strip() or normalize(value)==normalize(question):
+                        log.warning("LLM echoed question without a usable value for model %s",model)
+                        continue
+                    answer=str(value).strip()
+                    if answer and answer[0].islower():answer=answer[0].upper()+answer[1:]
+                    if not answer.endswith((".","!","?")):answer+="."
                 return {"answer":answer.strip(),"value":value,"sources":resolved,"refused":refused}
             log.warning("LLM response failed answer/source validation for model %s",model)
         except httpx.HTTPStatusError as e:
