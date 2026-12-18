@@ -174,7 +174,7 @@ def route(req,deadline):
             t=re.sub(r"\b\d{10,12}\b","[masked]",t)
             if not t:return not_found("The remarks contain no usable verified information.")
             return response(t,None,["database: surveys"])
-        if has(q,"status","has my claim moved","claim moved"):
+        if has(q,"status","has my claim moved","claim moved","being processed","being handled","progress of claim","claim progress"):
             return response(f"Claim {cid} is {c['status']}.",c["status"],["database: claims"])
         if has(q,"intimated on time","intimation","reported on time"):
             v=wording(c["start_date"]);days=(date.fromisoformat(c["intimation_date"])-date.fromisoformat(c["loss_date"])).days
