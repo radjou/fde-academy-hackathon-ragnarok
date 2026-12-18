@@ -11,8 +11,7 @@ We retain the official RAGnarök starter and scorer unchanged where appropriate.
 | Tesseract | https://github.com/tesseract-ocr/tesseract | Existing offline OCR. |
 | FastAPI | https://github.com/fastapi/fastapi | Official starter API contract. |
 | python-docx / openpyxl | https://github.com/python-openxml/python-docx / https://openpyxl.readthedocs.io/ | Existing Word/Excel extraction. |
-| NVIDIA Nemotron 3 Ultra | https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free | Primary free open model through OpenRouter. A live chat-completion smoke request returned `OK`; independent answer-quality checks remain pending. Availability and shared provider rate limits can change. |
-| Z.ai GLM-5.3 and GLM-5.3-Flash | https://openrouter.ai/z-ai/glm-5.3:free / https://openrouter.ai/z-ai/glm-5.3-flash:free | Free open-weight fallbacks in the OpenRouter chain. GLM models use Z.ai's custom model license; review its terms before redistribution or self-hosting. Their routes returned 429 and 404 during the initial smoke check; availability can change. |
+| NVIDIA Nemotron 3 Ultra | https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free | The only configured hosted model, accessed through OpenRouter's free endpoint. A live chat-completion smoke request returned `OK`; independent answer-quality checks remain pending. Availability and shared provider rate limits can change. |
 
 Considered but not adopted wholesale: RAGFlow, Docling, Haystack, insurance claims RAG prototypes, Guardrails AI/Presidio. These have overlapping capabilities but a migration would risk our tested baseline and undermine exact claim-specific guards. No code copied from those application repositories. No claim of optional model benchmark until the required model/dependencies are available and measured.
 
