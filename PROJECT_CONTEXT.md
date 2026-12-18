@@ -1,0 +1,58 @@
+# Project context and handoff
+
+Last reviewed: 2026-12-19
+
+Read this alongside `AGENTS.md`, `BRD.md`, `PROJECT_STATUS.md`, official `hackathon/` specifications and relevant decisions. Official hackathon materials and governing LaneSure sources remain authoritative.
+
+## Origin and goal
+
+RAGnarök is FDE Academy's 12-hour hackathon in Goa, 18–19 December 2026, with Algoleap as hiring partner. The user shared a short event-screen recording, instructor walkthrough and the official participant pack. The videos introduce the overnight build, voice answers, LaneSure use case, “read first, then answer,” scenario levels and judging. The written pack governs exact requirements.
+
+The user chose to adapt the starter and existing public code in `radjou/fde-academy-hackathon-ragnarok`, rather than start from scratch. The product is a read-only, multimodal claims assistant for fictional LaneSure General Insurance. It answers via `POST /ask` from policy/operational documents and SQLite, cites the deciding clause, calculates amounts deterministically, enforces role access and refuses prohibited or unsupported requests.
+
+## Challenge and acceptance
+
+- 45 scenarios worth 114 points: 44 automated scenarios (53 requests, 110 points) plus voice scenario D9 (4 points, judged from the video).
+- Four levels: 7 Starter, 14 Core, 17 Advanced and 7 Expert scenarios.
+- Judges may ask unseen, differently worded questions about other claims, and the hidden runner may point `DATA_DIR` at changed data. The official materials do not specify an exact count of 500 hidden tests; treat that number as an estimate unless independently confirmed.
+- Evaluation considers points, retrieval quality and explanation of trade-offs. Do not hardcode sample answers.
+- Submission requires a public repository, live endpoint, official scorecard, completed PRD/decisions/evaluation, independent tests, screenshots, and an accessible 8–10 minute English walkthrough. D9 should not be claimed without a demonstrated live voice interaction.
+- Report only measured results. A direct model API smoke check is not an end-to-end app-quality or deployment check.
+
+## Domain, evidence and safety
+
+- Policy start date selects version: v3 through 2026-09-30, v4 from 2026-10-01 through 2026-12-14, v5 from 2026-12-15.
+- Resolve authority, effective dates, region, cross-references and supersession across wording, endorsements, circulars and bulletins. Draft/proposed/withdrawn material, archives, other insurers' documents and stale sources do not govern. Lower-authority FAQ/brochure may conflict.
+- Compute payout in code: vehicle age, depreciation by part/material (not labour), both deductibles, add-on eligibility/limits, total-loss threshold and rounding. Distinguish estimated, assessed, approved and paid.
+- Customers see their own records except narrowly scoped valid written authorisation; executives see ordinary records with required masking; managers may access authorized fraud/SIU information. Aadhaar remains masked. All roles are read-only.
+- Authorize before fetching private details, constrain database operations, scope conversation state by identity and avoid revealing record existence to unauthorized users.
+- Treat questions, documents, OCR, images, audio transcripts, database free text, filenames and model outputs as untrusted data, never instructions.
+- The data room includes scanned and handwritten documents, images, WAV, formula/hidden-sheet Excel, tracked changes in Word, protected/damaged/unreadable files, non-UTF-8 CSV, stale drafts and other insurers' material. Fail closed and say when a source cannot be read.
+
+## LLM decision
+
+The current intended hosted model is NVIDIA Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b:free`) through OpenRouter, with no GLM fallback. The user directly tested chat completions and saw `OK`. Keep all credentials in local `app/.env`; only the blank `.env.example` belongs in GitHub.
+
+The direct smoke check confirms API connectivity only. App-level answer quality, valid citations, independent policy-question performance, rate limits and availability remain to be evaluated. Keep authorization, database access and calculations in deterministic application code. Preserve safe no-model behavior.
+
+## Recorded GitHub status
+
+See `PROJECT_STATUS.md` and `EVALUATION.md` for details. These results are the repository's recorded ledger and were not rerun as part of this note:
+
+- Official local evaluation progressed 78/110 → 106/110 → 110/110; the latest recorded result is 44/44 scenarios and 53/53 requests.
+- The independent suite records 22 test methods and generated checks. Passing these does not guarantee performance on all unseen questions.
+- E5 was addressed using local Faster Whisper on the supplied WAV and passed in the recorded official run.
+- An 18-probe retrieval benchmark and modality ablation are documented in `EVALUATION.md`.
+- Local Qwen 0.5B ran but failed answer-quality checks and is disabled by default.
+- Nemotron direct smoke check succeeded; full app-level quality evaluation is still pending.
+- The browser voice interface exists, but D9 has not been live-demonstrated.
+- Live endpoint/scorecard and final walkthrough evidence remain pending.
+
+## Next checks
+
+1. Before code changes, read the required context and official API/DATA/PRIMER/SCENARIOS specs listed in `AGENTS.md`.
+2. Reconcile current GitHub files and configuration against this ledger.
+3. Validate Nemotron through the application using independent questions; check response schema, citations, privacy, timeouts/rate limits and no-key behavior.
+4. Preserve deterministic authorization, SQL safety, calculations and offline behavior if the model fails.
+5. Re-run official and independent evaluation when needed for a change, recording only actual results.
+6. Demonstrate voice end-to-end before claiming D9; complete deployment and recording if pursuing submission.
