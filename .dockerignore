@@ -5,3 +5,8 @@ venv
 .venv
 screenshots
 hackathon
+
+.cache
+answers.jsonl
+models
+scenarios

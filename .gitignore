@@ -23,3 +23,5 @@ answers.jsonl
 /scenarios/
 /hackathon/
 /app/reviewed_evidence.json
+/models/
+/runtime/

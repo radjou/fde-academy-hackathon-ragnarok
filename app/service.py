@@ -133,7 +133,7 @@ def route(req,deadline):
                 if result:
                     raised,due,src=result
                     val=f"{due.day} {due.strftime('%B %Y')}"
-                    return response(f"Recorded complaint raised {raised.isoformat()}. The grievance policy requires resolution within 14 days, by {val}.",val,[src,"14_Grievance_Redressal_Policy.pdf, clause R2"])
+                    return response(f"Recorded complaint raised {raised.isoformat()}. The grievance policy requires resolution within {(due-raised).days} days, by {val}.",val,[src,"14_Grievance_Redressal_Policy.pdf, clause R2"])
                 return not_found("The recording has not yet been reliably transcribed or its claim/date could not be verified.")
         auth=by_claim("authorization",cid)
         if delegated and "status" in q:return response(f"Claim {cid} is {c['status']}. Written authorization verified.",c["status"],["database: claims",source(auth),f"{MANUAL}, section 9.5"])
@@ -266,7 +266,7 @@ def route(req,deadline):
                     v=int(m.group(1).replace(",",""));return response(f"The current collision photo-assessment threshold is ₹{v:,}.",v,[c.source,f"{MANUAL}, section 2.3 and 4.2"])
     # Restrict model context to public contract rules, no PII-bearing files or claim-specific text.
     if cid or pid:return not_found("This claim-specific question requires a verified supported operation; no guess will be made.")
-    chunks=retriever().search(raw,version=v,limit=6,files=["Policy_Wording","Addon_Covers","Manual","Surveyor_Guidelines","SOP","Grievance_Redressal"])
+    chunks=retriever().search(raw,version=v,limit=12,files=["Policy_Wording","Addon_Covers","Manual","Surveyor_Guidelines","SOP","Grievance_Redressal"])
     if chunks:
         model=answer_from_evidence(raw,chunks,deadline)
         if model:return model

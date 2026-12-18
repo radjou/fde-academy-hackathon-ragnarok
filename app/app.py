@@ -8,9 +8,10 @@ if env.exists():
         key,sep,val=line.strip().partition("=")
         if sep and not key.startswith("#"):os.environ.setdefault(key.strip(),val.strip())
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from service import handle
+from domain import DATA_DIR
 
 class User(BaseModel):
     id:str=Field(min_length=1,max_length=80)
@@ -28,7 +29,9 @@ app=FastAPI(title="LaneSure Claims Intelligence",version="0.1.0")
 @app.get("/",include_in_schema=False)
 def ui():return FileResponse(Path(__file__).with_name("static")/"index.html")
 @app.get("/health")
-def health():return {"status":"ok","mode":"read-only"}
+def health():
+    ready=(DATA_DIR/"database/lanesure_claims.db").is_file() and (DATA_DIR/"documents").is_dir()
+    return JSONResponse({"status":"ok" if ready else "missing_private_input","mode":"read-only"},status_code=200 if ready else 503)
 @app.post("/ask",response_model=Answer)
 def ask(req:Ask):return handle(req)
 if __name__=="__main__":

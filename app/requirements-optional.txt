@@ -1,3 +1,8 @@
 # Install separately for offline evidence preparation and semantic retrieval.
 faster-whisper
 sentence-transformers
+
+# Local BGE ONNX and Qwen CT2 runtime (also installed by faster-whisper where applicable).
+onnxruntime
+ctranslate2
+tokenizers

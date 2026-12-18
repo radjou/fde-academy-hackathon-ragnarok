@@ -20,3 +20,9 @@
 - Chosen: explicit model chain, bounded deadline, deterministic paths for structured questions; no external access to restricted content.
 - Trade-off: fallback responses may be less fluent; benchmark before final selection.
 - Revisit when: model availability, latency and quality are measured.
+
+## ADR-004 — Offline local speech and embedding inference
+
+- Local Faster Whisper and FFmpeg decode the actual WAV; SHA-256 binds cache to source and claim reference plus spoken date must match. Recompute grievance days from the source policy. No raw call transcript enters general retrieval or public Git.
+- BGE ONNX improves rank-1 on the small independent corpus; optional cached CPU inference avoids external document transmission. The lexical hybrid remains suitable for resource-limited deployment.
+- The Qwen 0.5B inference test failed independent accuracy review. Do not enable it as a default answer path merely to claim model usage. The local adapter renders exact evidence excerpts only, but selection can still be wrong.
