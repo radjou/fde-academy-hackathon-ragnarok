@@ -16,7 +16,7 @@ Level 1 7/7; level 2 28/28; level 3 51/51; level 4 24/24. E5 passed using offlin
 Remaining requirements: select reliable open LLM (small local Qwen test failed on independent questions), live deployment, live scorecard, microphone/speech demonstration, required recording. Results do not establish hidden-question accuracy. Reviewed source annotations are tied to file hashes, not a scenario-key mapping, but changing the scans requires extraction/review again.
 
 ## Independent tests
-Run `python -m unittest discover -s eval -p 'test_*.py' -v`. Nine tests passed: four audio provenance/date tests plus own/other claim scope, role spoof denial, read-only enforcement and no approvals, policy date/age boundaries, and UI serving. Not exhaustive.
+Run `python -m unittest discover -s eval -p 'test_*.py' -v`. Twenty-two test methods passed. Includes 4 audio provenance/date tests, 4 property/boundary groups, API-level generated checks over up to 100 actual synthetic claims, and a generated chatbot matrix with 300 owner/other-owner status paraphrase probes, 100 routed amount probes, 100 refusal probes, date/age/material/approval boundaries, malformed requests, unknown IDs and claim/session isolation. One paraphrase gap was found and fixed; all matrix tests passed after the fix. The official scorer was rerun: 110/110. This is not equivalent to all possible hidden judge cases.
 
 ## Retrieval: independent diagnostic benchmark (18 probes)
 
