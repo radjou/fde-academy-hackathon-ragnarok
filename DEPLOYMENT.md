@@ -1,35 +1,80 @@
-# Private build context and live demo
+# Deploy the private build to Cloud Run
 
-The public GitHub repository is source-only. The official synthetic participant inputs, verified source annotations and local ASR cache belong in a private build context. Do not commit these to GitHub. Do not use real customer data with the hackathon authentication contract.
+The public GitHub repository is source-only. The synthetic participant data, reviewed evidence annotations, and prepared audio transcript must stay in a private deployment archive and private Cloud project. Never add them to GitHub. The archive contains synthetic contest records only; the request's `user.id` and `user.role` simulate authentication and are not production authentication.
 
-## Prerequisites
+## Before deploying
 
-- Google Cloud account/project with billing enabled and free credits or an existing container hosting account. Review quotas and costs; zero cost cannot be guaranteed.
-- Download the private deployment ZIP from your own saved files. Keep it in a private directory or a private project. The archive contains the participant data and transcript cache. Do not send it to a public bucket or public image registry.
-- The deployment ZIP includes server source and private data, not model weights or grader keys. Local Qwen/BGE models are optional and not enabled by default. The 110/110 baseline uses offline prepared evidence, not live model calls.
-
-## Cloud Shell (user's own project)
-
-Upload the ZIP to Cloud Shell using its Upload file action. In Cloud Shell:
+1. Create or select a Google Cloud project, enable billing, and open Cloud Shell for that project.
+2. Upload the latest private deployment archive to Cloud Shell. Keep the archive and build artifacts private.
+3. Unpack it and confirm the active project:
 
 ```bash
-unzip LaneSure_private_deploy.zip -d lanesure-deploy
+unzip LaneSure_private_deploy_latest.zip -d lanesure-deploy
 cd lanesure-deploy
 gcloud config get-value project
-# Review your selected project, billing and IAM before deploying.
-gcloud run deploy fde-academy-hackathon-ragnarok \
-  --source . --region asia-south1 --allow-unauthenticated \
-  --min-instances 0 --max-instances 1 --memory 2Gi --cpu 1 --timeout 60s \
-  --set-env-vars AUDIO_CACHE=/srv/runtime/audio,LLM_CHAIN=
 ```
 
-Cloud Build and the resulting container image must be private to your account/project. The public HTTP demo is permitted only for the fictional contest dataset; the request role/id contract simulates sign-in and is not production authentication. No endpoints expose raw documents or database files. Do not expose keys or real data. If deploy is blocked on IAM/billing, resolve in Cloud Console; do not create publicly readable storage.
+The build uses the included Dockerfile. Cloud Run source deployment uses that Dockerfile when present. Required APIs can be enabled in Cloud Shell with:
 
-The API URL printed by Cloud Run is the required endpoint. Open /health, /docs and /, then run the official runner from your private full project and record actual live metrics:
+```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+```
+
+## Store the OpenRouter key as a secret
+
+Do not paste the key into a command, source file, chat, GitHub, or deployment log. Enter it at the silent prompt below. Create the secret once; for later rotations, skip the create command and add a new secret version.
+
+```bash
+gcloud iam service-accounts create lanesure-run --display-name="LaneSure Cloud Run service"
+gcloud secrets create openrouter-api-key --replication-policy=automatic
+read -rsp "OpenRouter API key: " OPENROUTER_KEY
+printf '\n'
+printf '%s' "$OPENROUTER_KEY" | gcloud secrets versions add openrouter-api-key --data-file=-
+unset OPENROUTER_KEY
+RUN_SA="$(gcloud iam service-accounts describe lanesure-run --format='value(email)')"
+gcloud secrets add-iam-policy-binding openrouter-api-key \
+  --member="serviceAccount:$RUN_SA" \
+  --role="roles/secretmanager.secretAccessor"
+```
+
+If the `lanesure-run` service account already exists, skip its create command. Cloud Run's service identity must have Secret Manager Secret Accessor permission for the referenced secret.
+
+## Deploy
+
+The configured LLM is NVIDIA Nemotron 3 Ultra through OpenRouter. Its chain string is configuration, not a key. The API key itself is injected from Secret Manager.
+
+```bash
+LLM_CHAIN='https://openrouter.ai/api/v1|nvidia/nemotron-3-ultra-550b-a55b:free|OPENROUTER_API_KEY'
+
+gcloud run deploy fde-academy-hackathon-ragnarok \
+  --source . \
+  --region asia-south1 \
+  --allow-unauthenticated \
+  --service-account="$RUN_SA" \
+  --min 0 --max 1 --memory 2Gi --cpu 1 --timeout 60s \
+  --set-env-vars="AUDIO_CACHE=/srv/runtime/audio,LLM_CHAIN=$LLM_CHAIN" \
+  --set-secrets="OPENROUTER_API_KEY=openrouter-api-key:latest"
+```
+
+The public endpoint is intended only for this synthetic hackathon demo. The one-model free endpoint can be rate limited; claim access and payout paths remain deterministic, while an unavailable model may lead to a safe `not_found` response for generic document questions. No additional provider is configured.
+
+Cloud Run, Cloud Build, Artifact Registry and Secret Manager usage may consume free credits or incur charges depending on account eligibility and usage. Review the selected project and billing page. The service is configured with zero minimum and one maximum instance.
+
+## Verify the live service
+
+Copy the service URL printed by deployment. Check:
+
+```bash
+curl -fsS "https://YOUR-SERVICE/health"
+```
+
+Then open `https://YOUR-SERVICE/docs` and `https://YOUR-SERVICE/`. From the private full participant project, run the unchanged official runner against the live URL and score those answers locally:
 
 ```bash
 python tools/runner.py --url https://YOUR-SERVICE/ask --questions scenarios/questions.jsonl --out answers.jsonl
-python tools/score.py --scorecard SCORECARD.md
+python tools/score.py --answers answers.jsonl --scorecard SCORECARD.md
 ```
 
-Do not label local scores as live. Add live URL, video URL and verified live scorecard to the public repo after testing. Record the voice demonstration in Chrome/Edge on HTTPS (microphone detection, speak the response, show clause citation). Keep the service available until the contest's 11 AM deadline, then remove it if no longer needed.
+Keep the participant answer key off the service and out of its container. Record live scores separately from the local 110/110 result. Test a status, a payable amount, a refusal, and a document-citation question. Test the browser voice interaction over HTTPS before claiming D9; the current interface depends on supported browser speech APIs.
+
+The live URL and live scorecard are still pending. Do not mark them complete until verified.
