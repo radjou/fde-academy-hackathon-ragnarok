@@ -58,6 +58,12 @@ class ModelResilience(unittest.TestCase):
         self.assertIsNone(answer)
         self.assertEqual(post.call_count, 2)
 
+    def test_raw_not_found_sentinel_uses_application_fallback(self):
+        sentinel = {"answer": "not_found", "value": "not_found", "sources": [], "refused": False}
+        answer, post = self.run_chain([completion(json.dumps(sentinel))], chain="https://first.invalid/v1|first-model|NONE")
+        self.assertIsNone(answer)
+        self.assertEqual(post.call_count, 1)
+
     def test_provider_cannot_return_uncited_source(self):
         invalid = dict(self.expected, sources=["invented.pdf, clause X99"])
         answer, post = self.run_chain([completion(json.dumps(invalid)), completion(json.dumps(self.expected))])
