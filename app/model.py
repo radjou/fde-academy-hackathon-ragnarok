@@ -19,7 +19,17 @@ def answer_from_evidence(question,chunks,deadline):
         if remain<3:break
         try:
             r=httpx.post(url.rstrip("/")+"/chat/completions",headers={"Authorization":"Bearer "+(key or "none")},json={"model":model,"messages":[{"role":"system","content":sys},{"role":"user","content":json.dumps({"question":question,"evidence":context})}],"temperature":0,"max_tokens":400},timeout=min(18,remain-1))
-            r.raise_for_status(); s=r.json()["choices"][0]["message"]["content"].strip()
+            r.raise_for_status()
+            payload=r.json()
+            choices=payload.get("choices") if isinstance(payload,dict) else None
+            if not isinstance(choices,list) or not choices or not isinstance(choices[0],dict):continue
+            message=choices[0].get("message")
+            content=message.get("content") if isinstance(message,dict) else None
+            # Reasoning endpoints may return a successful completion without text
+            # (for example, when the token budget ends during reasoning). Treat
+            # this as an unusable completion and try the next provider/fallback.
+            if not isinstance(content,str) or not content.strip():continue
+            s=content.strip()
             s=s.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             j=json.loads(s)
             allowed={c["source"] for c in context}
