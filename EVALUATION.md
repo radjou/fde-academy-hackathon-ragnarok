@@ -61,3 +61,20 @@ The three-turn test exposed and led to a narrow fix in `app/service.py`: when a 
 The repair adds five local test methods: evidence-ID mapping, Nemotron-specific request parameters, invalid response/abstention rejection, actual /ask with retrieved evidence and a simulated successful provider response, and actual /ask with a simulated null provider response. A valid model reply yields the original citation and `X-Answer-Origin: llm`; null content yields the safe fallback and `X-Answer-Origin: system`. Both preserve the exact four-field response body. Source membership is validated; this alone does not guarantee semantic entailment.
 
 Full local suite: 51/51 passing. The unchanged official automated scorer, run with `LLM_CHAIN=""` and the private transcript cache, returned 44/44 scenarios, 53/53 requests and 110/110 points. These scores are local and do not measure actual Nemotron inference. Live Nemotron, live badge rendering, independent answer correctness, live scorecard, and D9 voice remain pending.
+
+## Actual self-hosted model benchmark — 2026-12-19
+
+Downloaded the official Qwen3-4B-Q4_K_M GGUF and verified SHA-256, loaded it with actual llama.cpp b6500 (CPU, eight inference threads, 8,192 context, one slot), ran the actual supervised /ask endpoint with the private participant fixture and no external provider. First tried eight retrieved chunks; six positive answers correct and two unsupported answers abstained, but positive latency 22.92–45.89s and some citations page-only. Then limited to four chunks, derived explicit R/S clause locators from the text, and ran the committed `eval/benchmark_self_hosted.py` independent benchmark:
+
+| Probe | Result | Origin | Seconds |
+|---|---|---|---:|
+| Grievance acknowledgement | Pass, R2 | llm | 17.04 |
+| Grievance resolution | Pass, R2 | llm | 14.40 |
+| Escalation response | Pass, R3 | llm | 21.06 |
+| Grievance channels | Pass, R1 | llm | 15.16 |
+| Survey part recording | Pass, S1 and manual section | llm | 13.98 |
+| Settlement deadline | Pass, F5/SOP section 6 | llm | 15.60 |
+| Unsupported escalation fee | Pass, not_found | system | 13.19 |
+| Unsupported personal contact | Pass, not_found | system | 15.04 |
+
+8/8 passed. Median 15.10 s, max 21.06 s; all under 60 s on this host. Sampled RSS model 4,857,644 KiB + API 193,460 KiB + supervisor 32,716 KiB (~4.85 GiB combined); not a peak resource measurement or Cloud Run guarantee. Local test suite 56/56 passing. Unchanged official evaluation with self-hosted mode enabled: 53/53 requests, 44/44 scenarios, 110/110 (8 actual llama.cpp calls all from independent probes, no model call from official deterministic routes). Model-disabled official rerun also 110/110. Missing model weights left API available and returned safe system fallback. No provider, key or proxy used for local inference. The tests cover only eight independent real-model probes, not all unseen questions. Candidate container build, cloud cold start/latency/concurrency, live scorecard, live UI and voice D9 remain unverified.
