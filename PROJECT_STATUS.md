@@ -1,5 +1,13 @@
 # Project status — live ledger
 
+## Immediate Nemotron and response-origin repair — 2026-12-19
+
+- User-reported Cloud Run revision `fde-academy-hackathon-ragnarok-00004-2hh` was deployed successfully in `asia-south1`. Its environment selects only NVIDIA Nemotron via OpenRouter and uses a Secret Manager reference; the user has intentionally not deployed the dark UI yet.
+- Repaired the missing `_answer_origin` marker in the actual model-return branch of `app/service.py` (commit 898d942). The API emits `X-Answer-Origin: llm` only for a validated model result; rule/database/fallback responses remain `system`. The official four-field JSON contract is unchanged.
+- Updated `app/model.py` (commit 9248fbf) to ask for compact evidence IDs and resolve them to original citations, validate response types and reject raw abstention sentinels. For OpenRouter Nemotron only, use low reasoning effort, exclude reasoning from visible text, allow a 2,000-token completion and bound the provider request by the remaining deadline. Existing null-response/HTTP error diagnostics and safe fallback remain. This is a mitigation for possible reasoning-budget exhaustion, not a confirmed diagnosis of the live provider.
+- Local independent suite: 51/51 test methods passed, including actual /ask route integration using mocked provider HTTP replies. Unchanged official scorer with LLM disabled: 53/53 requests, 44/44 automated scenarios, 110/110. Live provider output, model answer accuracy, live UI badge, live scorecard and voice D9 remain unverified.
+- Next: deploy only backend files from the repaired GitHub revision into the existing private Cloud Shell build context (retain data, audio cache and legacy UI), then check a source-supported independent grievance acknowledgment question and inspect the response header and citation. Do not treat a speculative overdue-grievance escalation question as proof of a model failure: the policy conditions matter. Keep the model optional and never badge a fallback as generated.
+
 ## Current phase
 Tested local prototype using official participant kit. Account radjou, target public repository fde-academy-hackathon-ragnarok. AGENTS.md is committed remotely. Public source-only synchronization verified (commit 2a208a1); private participant data and source-derived annotations are excluded from public Git. Baseline 78/110, improved to 106/110, now 110/110; 53/53 requests, 44/44 automated scenarios (110/110). Local Faster Whisper and BGE ONNX actually verified. Local Qwen 0.5B inference worked but answer quality failed independent checks; disabled by default. Voice UI implemented, not live-demonstrated.
 
@@ -25,7 +33,8 @@ LLM answer provenance is exposed through the `X-Answer-Origin` response header; 
 - [x] Official local score and independent regression tests (110/110, 41 test methods; generated chatbot matrix (300 status/ownership, 100 payable routing, 100 refusals) and official scorer rerun 110/110; five added security regressions passed for phone/email masking, Aadhaar redaction, survey-note prompt injection, SQL-shaped claim input, and identity-role mismatch)
 - [x] Recall@1/@5 by modality + measured ablation (18 probes; audio separate)
 - [x] Public GitHub source-only repository synchronized (private kit excluded)
-- [ ] Live endpoint and live scorecard (private build context prepared; Google Cloud account created; project billing/deployment pending)
+- [x] Live endpoint deployed (user-reported revision 00004-2hh)
+- [ ] Live scorecard and repaired Nemotron verification
 - [ ] Evidence/screen recording + submission
 
 Additional validation on 2026-12-19: the current GitHub application source passed all 41 local test methods and the unchanged official runner/scorer (53/53 requests; 110/110) against the private fixture. The offline recording transcript cache was supplied through `AUDIO_CACHE=runtime/audio`. Five security regressions, six independent calculator boundary tests, three conversation/identity tests and five mocked model-resilience tests were added. One follow-up intent inheritance gap was found and fixed in `app/service.py`. These results do not establish hidden-set or live endpoint performance.
@@ -37,4 +46,4 @@ The official runner was rerun after the follow-up fix: 53/53 requests and 110/11
 - Corrected `.gcloudignore` so Cloud Build keeps the private `data/` and `runtime/audio/` inputs while excluding secret and evaluation files. The earlier `#!include:.gitignore` pattern would have omitted those required runtime inputs.
 - Corrected `.dockerignore` to exclude evaluation assets and set the Docker default to the single requested hosted model, Nemotron. Runtime credentials are injected from Secret Manager.
 - Current public GitHub commits: `.gcloudignore` c3789de, `.dockerignore` 91a2ff6, Dockerfile 6fe4524.
-- The user's Google Cloud account exists. The project ID, billing linkage, deployment, live endpoint scorecard, voice demo and recording remain pending. Never request or store the OpenRouter key in chat or GitHub.
+- Historical preparation note superseded: the user has deployed Cloud Run successfully. The live endpoint scorecard, repaired Nemotron validation, voice demo and recording remain pending. Never request or store the OpenRouter key in chat or GitHub.
