@@ -78,3 +78,7 @@ python tools/score.py --answers answers.jsonl --scorecard SCORECARD.md
 Keep the participant answer key off the service and out of its container. Record live scores separately from the local 110/110 result. Test a status, a payable amount, a refusal, and a document-citation question. Test the browser voice interaction over HTTPS before claiming D9; the current interface depends on supported browser speech APIs.
 
 The live URL and live scorecard are still pending. Do not mark them complete until verified.
+
+## Optional self-hosted alternative
+
+See [SELF_HOSTED.md](SELF_HOSTED.md) for the isolated private canary with Qwen3-4B GGUF / llama.cpp. It requires no OpenRouter key, uses an 8-vCPU/8-GiB single-instance CPU configuration, and must pass cloud validation before replacing the existing deployment. The primary deployment instructions above remain valid for the original endpoint.
