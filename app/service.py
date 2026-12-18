@@ -284,5 +284,7 @@ def route(req,deadline):
     chunks=retriever().search(raw,version=v,limit=12,files=["Policy_Wording","Addon_Covers","Manual","Surveyor_Guidelines","SOP","Grievance_Redressal"])
     if chunks:
         model=answer_from_evidence(raw,chunks,deadline)
-        if model:return model
+        if model:
+            model["_answer_origin"]="llm"
+            return model
     return not_found()
