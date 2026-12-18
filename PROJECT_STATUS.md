@@ -10,7 +10,7 @@ Tested local prototype using official participant kit. Account radjou, target pu
 - [x] Audio ASR: Faster Whisper base.en prepared local hash-verified transcript; E5 passed
 - [ ] Reliable free/open LLM validated for unseen policy answers (local Qwen 0.5B smoke test failed)
 - [ ] Voice demo; page supports browser speech I/O on compatible browsers
-- [x] Official local score and independent regression tests (110/110, nine tests)
+- [x] Official local score and independent regression tests (110/110, 22 test methods; generated chatbot matrix (300 status/ownership, 100 payable routing, 100 refusals) and official scorer rerun 110/110)
 - [x] Recall@1/@5 by modality + measured ablation (18 probes; audio separate)
 - [x] Public GitHub source-only repository synchronized (private kit excluded)
 - [ ] Live endpoint and live scorecard (private build context prepared; hosting account needed)
