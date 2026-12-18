@@ -40,12 +40,12 @@ The direct smoke check confirms API connectivity only. App-level answer quality,
 See `PROJECT_STATUS.md` and `EVALUATION.md` for details. These results are from the repository ledger plus local validation on 2026-12-19:
 
 - Official local evaluation progressed 78/110 → 106/110 → 110/110; the latest recorded result is 44/44 scenarios and 53/53 requests.
-- The independent suite now records 27 passing test methods and generated checks, including five added privacy/untrusted-input regressions. Passing these does not guarantee performance on all unseen questions.
+- The independent suite now records 41 passing test methods and generated checks, including privacy, calculator-boundary, conversation and mocked provider-resilience cases. Passing these does not guarantee performance on all unseen questions.
 - E5 was addressed using local Faster Whisper on the supplied WAV and passed in the recorded official run.
 - An 18-probe retrieval benchmark and modality ablation are documented in `EVALUATION.md`.
 - Local Qwen 0.5B ran but failed answer-quality checks and is disabled by default.
 - Nemotron direct smoke check succeeded; full app-level quality evaluation is still pending.
-- The browser voice interface exists, but D9 has not been live-demonstrated. The current GitHub application source passed 27 test methods and the unchanged official scorer locally (53/53 requests, 110/110) with the private fixture and `AUDIO_CACHE=runtime/audio`.
+- The browser voice interface exists, but D9 has not been live-demonstrated. The current GitHub application source passed 41 test methods and the unchanged official scorer locally (53/53 requests, 110/110) with the private fixture and `AUDIO_CACHE=runtime/audio`. A follow-up intent inheritance bug was fixed and revalidated. Mocked provider-chain failures passed; live Nemotron answer-quality validation is still pending.
 - Live endpoint/scorecard and final walkthrough evidence remain pending.
 
 ## Next checks
