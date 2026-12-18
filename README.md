@@ -28,3 +28,7 @@ Local model options: `BGE_ONNX_DIR` points to a local BGE-small-en-v1.5 ONNX mod
 The configured hosted LLM is NVIDIA Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b:free`) through OpenRouter's free endpoint. Copy `app/.env.example` to `app/.env`; keep both `LLM_CHAIN` and `OPENROUTER_API_KEY` there. The key is read only by the optional generic-evidence answer path; deterministic claim authorization, database access, and payout calculations remain in application code. The direct Nemotron smoke request returned `OK`; independent answer-quality checks remain pending. Free endpoint availability and rate limits can change.
 
 To prepare public model weights separately (no API credentials required), install the optional requirements and use `python tools/prepare_local_models.py --asr --dense`. Run `python app/audio.py --model-dir models/whisper-base-en`; set `BGE_ONNX_DIR=models/bge-small-en` for dense search. The optional experimental `--llm` downloads a model that did not pass our independent answer checks.
+
+## Optional self-hosted Qwen3-4B
+
+The locally validated CPU-only model candidate runs without OpenRouter via llama.cpp on private loopback. See [SELF_HOSTED.md](SELF_HOSTED.md) for local and private cloud-canary setup and [EVALUATION.md](EVALUATION.md) for measured 8/8 model probes, 56 passing unit tests and 110/110 official automated points. The default hosted deployment remains unchanged until cloud verification.
