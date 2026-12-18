@@ -5,6 +5,8 @@ Tested local prototype using official participant kit. Account radjou, target pu
 
 OpenRouter is configured as the optional LLM provider with NVIDIA Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b:free`) as the only hosted model. The user confirmed the rotated local key is accepted and a direct Nemotron chat-completion smoke request returned `OK`. Independent answer quality and live integration remain unvalidated. The first Cloud Run generic RAG request reached OpenRouter but returned `message.content: null`; the old parser called `.strip()` and raised `AttributeError`. Updated `app/model.py` to validate the completion shape, skip null/empty text, and fail closed/continue the configured chain; added regression tests for both fallback and all-empty responses. Local suite passes 43 tests. GitHub source updated in commits `decab8a` and `b141cda`. The currently deployed Cloud Run revision still needs redeployment before retesting Nemotron. Keep the model optional until it passes independent checks; deterministic claim logic and no-model fallback remain in place.
 
+Added an original inline SVG robot mascot to the existing LaneSure UI, styled to match its teal and light palette. It has listening, thinking, answering, uncertain, and speaking expressions; it does not replace the evidence citations or LLM disclosure. Local suite: 45 tests pass.
+
 LLM answer provenance is exposed through the `X-Answer-Origin` response header; the UI labels only model-generated answers while preserving the four-field `/ask` JSON contract and showing citations underneath. Local validation after this change: 45 tests pass. The new provenance UI is committed to GitHub; Cloud Run still needs redeployment for the live site to show the badge.
 
 ## Required final checks
