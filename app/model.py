@@ -48,6 +48,10 @@ def answer_from_evidence(question,chunks,deadline):
             if not isinstance(j,dict):
                 log.warning("LLM returned JSON with the wrong top-level type for model %s",model)
                 continue
+            answer=j.get("answer")
+            if isinstance(answer,str) and answer.strip().casefold() in {"not_found","not found"}:
+                log.warning("LLM returned a raw not_found sentinel for model %s; using the application fallback",model)
+                continue
             allowed={c["source"] for c in context}
             if isinstance(j.get("answer"),str) and isinstance(j.get("sources"),list) and all(x in allowed for x in j["sources"]) and (j.get("sources") or j.get("value")=="not_found" or j.get("refused") is True):
                 return {"answer":j["answer"],"value":j.get("value"),"sources":j["sources"],"refused":bool(j.get("refused",False))}
