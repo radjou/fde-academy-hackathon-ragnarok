@@ -1,0 +1,15 @@
+# Candidate only: Qwen3-4B GGUF and llama.cpp in the same CPU container.
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr ffmpeg curl unzip libgomp1 ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /srv
+COPY app/requirements.txt app/requirements.txt
+RUN pip install --no-cache-dir -r app/requirements.txt
+RUN mkdir -p /opt/llama /opt/models && \
+    curl -fL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b6500/llama-b6500-bin-ubuntu-x64.zip -o /tmp/llama.zip && \
+    echo '716803084e565fe779bc2d01ea576c418be141f8fabac97509bc6d7c3cd786b2  /tmp/llama.zip' | sha256sum -c - && \
+    unzip -q /tmp/llama.zip -d /opt/llama && rm /tmp/llama.zip && \
+    curl -fL --retry 3 https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf -o /opt/models/Qwen3-4B-Q4_K_M.gguf && \
+    echo '7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  /opt/models/Qwen3-4B-Q4_K_M.gguf' | sha256sum -c -
+COPY . .
+ENV SELF_HOSTED_LLM=1 LLM_CHAIN="" LLAMA_THREADS=8
+CMD ["python", "app/run_self_hosted.py"]
