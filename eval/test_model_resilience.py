@@ -46,6 +46,18 @@ class ModelResilience(unittest.TestCase):
         self.assertEqual(answer, self.expected)
         self.assertEqual(post.call_count, 2)
 
+    def test_null_content_uses_next_provider_without_crashing(self):
+        empty = httpx.Response(200, json={"choices": [{"message": {"content": None}}]}, request=httpx.Request("POST", "https://mock.invalid/chat/completions"))
+        answer, post = self.run_chain([empty, completion(json.dumps(self.expected))])
+        self.assertEqual(answer, self.expected)
+        self.assertEqual(post.call_count, 2)
+
+    def test_null_content_from_all_providers_fails_closed(self):
+        empty = httpx.Response(200, json={"choices": [{"message": {"content": None}}]}, request=httpx.Request("POST", "https://mock.invalid/chat/completions"))
+        answer, post = self.run_chain([empty, empty])
+        self.assertIsNone(answer)
+        self.assertEqual(post.call_count, 2)
+
     def test_provider_cannot_return_uncited_source(self):
         invalid = dict(self.expected, sources=["invented.pdf, clause X99"])
         answer, post = self.run_chain([completion(json.dumps(invalid)), completion(json.dumps(self.expected))])
