@@ -70,6 +70,27 @@ class ModelResilience(unittest.TestCase):
         self.assertEqual(answer, self.expected)
         self.assertEqual(post.call_count, 2)
 
+    def test_evidence_id_is_resolved_to_original_citation(self):
+        answer, post = self.run_chain([completion(json.dumps(dict(self.expected, sources=["E1"])))])
+        self.assertEqual(answer, self.expected)
+        prompt = json.loads(post.call_args.kwargs["json"]["messages"][1]["content"])
+        self.assertEqual(prompt["evidence"][0]["id"], "E1")
+
+    def test_nemotron_uses_low_reasoning_and_larger_completion_budget(self):
+        chain = "https://openrouter.ai/api/v1|nvidia/nemotron-3-ultra-550b-a55b:free|NONE"
+        answer, post = self.run_chain([completion(json.dumps(dict(self.expected, sources=["E1"])))], chain=chain)
+        self.assertEqual(answer, self.expected)
+        request = post.call_args.kwargs["json"]
+        self.assertEqual(request["reasoning"], {"effort": "low", "exclude": True})
+        self.assertEqual(request["max_tokens"], 2000)
+
+    def test_abstention_and_invalid_types_are_not_labeled_answers(self):
+        chain = "https://first.invalid/v1|first-model|NONE"
+        for invalid in (dict(self.expected, value="not_found"), dict(self.expected, answer=" "), dict(self.expected, sources=["E99"]), dict(self.expected, refused="false"), dict(self.expected, value={"bad":1})):
+            with self.subTest(invalid=invalid):
+                answer, _ = self.run_chain([completion(json.dumps(invalid))], chain=chain)
+                self.assertIsNone(answer)
+
     def test_empty_chain_and_exhausted_deadline_fail_closed(self):
         with patch.dict("os.environ", {"LLM_CHAIN": ""}, clear=False), patch("local_model.local_answer", return_value=None), patch("model.httpx.post") as post:
             self.assertIsNone(model.answer_from_evidence(self.question, [Chunk()], model.time.monotonic() + 30))
