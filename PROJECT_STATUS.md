@@ -1,5 +1,12 @@
 # Project status — live ledger
 
+
+## Combined dark UI and self-hosted deployment — 2026-12-19
+
+User requested the dark UI be included with the self-hosted Qwen Cloud Run candidate. The deployment guide now downloads `app/static/index.html` as well as the model/backend at tested revision 01e5b4a. The dark ember design, role switcher, conversation ID, compact cleared composer, evidence source buttons and LLM-generated badge are retained. Corrected the grievance sample to an explicitly supported question; restored per-answer browser read-aloud, fixed recognition cleanup, locked role/identity while a request runs, and labelled synthetic role selection/speech limitations. UI integration surfaced a refusal gap for bulk/full Aadhaar requests: added a narrow deterministic guard before inference and a regression covering executive and manager, without changing the response body schema. 
+
+Validation: real Qwen endpoint exercised through actual frontend JavaScript with simulated DOM and stub speech synthesis (citation, origin badge, composer clearing, request role lock, read control, explicit refusal and thread reset passed); JS syntax passed. Browser executable unavailable and download blocked, so visual responsive appearance, actual browser audio/microphone and D9 remain unverified. 57/57 unit tests and unchanged official 110/110 (44/44 scenarios, 53/53 requests) after the guard fix. Existing live service remains untouched. Deploy the combined private canary using SELF_HOSTED.md, then preview via authenticated Cloud Run proxy, validate on cloud, and cut over separately.
+
 ## Self-hosted Qwen3-4B candidate — 2026-12-19
 
 User approved replacing OpenRouter after validation. Implemented `SELF_HOSTED_LLM=1` in `app/model.py` with a fixed private llama.cpp loopback endpoint, no API key, no hosted fallback or proxy, structured JSON and original evidence mapping. New `app/run_self_hosted.py` supervises local inference and the normal API; the deterministic service stays available if the model cannot start or exits. `Dockerfile.selfhosted` downloads pinned/checksummed Qwen3-4B Q4_K_M (2.497 GB) and llama.cpp b6500. Default Dockerfile and deployed service are unchanged pending cloud canary. Code and reproducible benchmark are in GitHub at c24c9cb; exact R/S clauses are derived from page text.
