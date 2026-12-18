@@ -56,3 +56,7 @@ See `PROJECT_STATUS.md` and `EVALUATION.md` for details. These results are from 
 4. Preserve deterministic authorization, SQL safety, calculations and offline behavior if the model fails.
 5. Re-run official and independent evaluation when needed for a change, recording only actual results.
 6. Demonstrate voice end-to-end before claiming D9; complete deployment and recording if pursuing submission.
+
+## Latest urgent handoff — 2026-12-19
+
+The user requests the LLM integration and response-origin bug be resolved before deploying the new dark UI. GitHub backend repair: model adapter 9248fbf; actual service provenance 898d942; five extra regression methods. NVIDIA Nemotron remains the sole configured hosted model, with Secret Manager credentials. Local results: 51 passing tests; official scorer 110/110 (44/44 automated scenarios and 53/53 requests) with LLM disabled. Mocked provider tests verify the real path and header, not live model behavior. User-reported deployed service: https://fde-academy-hackathon-ragnarok-335139763249.asia-south1.run.app, revision 00004-2hh, project `project-33e6c298-4c8c-4874-b7b`, region `asia-south1`. Existing Cloud Shell private build context is `~/lanesure-deploy`. Prioritize backend-only redeploy, source-supported live question and origin header verification; preserve current UI and do not expose secrets. Dark UI deployment, live scorecard, D9 and recording are separate pending steps.
