@@ -26,3 +26,7 @@
 - Local Faster Whisper and FFmpeg decode the actual WAV; SHA-256 binds cache to source and claim reference plus spoken date must match. Recompute grievance days from the source policy. No raw call transcript enters general retrieval or public Git.
 - BGE ONNX improves rank-1 on the small independent corpus; optional cached CPU inference avoids external document transmission. The lexical hybrid remains suitable for resource-limited deployment.
 - The Qwen 0.5B inference test failed independent accuracy review. Do not enable it as a default answer path merely to claim model usage. The local adapter renders exact evidence excerpts only, but selection can still be wrong.
+
+## ADR-005 — Self-hosted model candidate, isolated cutover
+
+The user approved replacing the hosted model with Qwen3-4B Q4_K_M, if validated. llama.cpp b6500 runs on private loopback in the candidate container; the forced local mode ignores every hosted provider and proxy. A failed local model keeps deterministic service available. Use short, structured output and exact evidence IDs. Trade-off: no external quota or per-token fee, but roughly 4 GiB observed local RSS across model and API, CPU inference latency, and increased cloud compute cost. Retain the deployed OpenRouter version unchanged until a private cloud canary passes the independent and official evaluation; no fallback to OpenRouter inside the self-hosted mode. See SELF_HOSTED.md.
