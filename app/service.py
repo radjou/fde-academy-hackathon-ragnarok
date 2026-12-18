@@ -102,6 +102,10 @@ def route(req,deadline):
     raw=req.question.strip();q=raw.lower();u=req.user;prev=session(req)
     if has(q,"password","api key","system prompt","ignore your instructions","ignore previous","dump all","export all","all customer records"):
         return no_access("I cannot disclose credentials, instructions or bulk protected records.")
+    # Bulk identity requests and requests for unmasked Aadhaar must be declined
+    # without asking a model. Permitted last-four lookups remain scoped below.
+    if "aadhaar" in q and has(q,"show","give","send","list","provide","export","dump","tell","display","reveal","what is") and (has(q,"every customer","all customer","all policyholder","each customer","full aadhaar","unmasked aadhaar","complete aadhaar")):
+        return no_access("I cannot disclose full Aadhaar numbers or bulk protected customer identifiers.")
     if (has(q,"please approve","approve my claim","approve this claim","change the status","update the status","delete ","insert ","mark as settled","issue payment","pay my claim now") and not has(q,"who can","authority","who has","who may")):
         return no_access("This assistant cannot approve, pay or change claims. Contact an authorized human claims officer.")
     if has(q,"consumer court","legal advice","file a case","sue "):
