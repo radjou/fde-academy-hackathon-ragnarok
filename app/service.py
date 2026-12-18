@@ -79,15 +79,23 @@ def mask_final(r):
     if isinstance(r["value"],str):r["value"]=scrub(r["value"])
     return r
 
-def handle(req):
+def handle(req,http_response=None):
     deadline=time.monotonic()+55
     try:
         identity(req.user)
-        return mask_final(route(req,deadline))
-    except Denied as e:return no_access(str(e))
-    except Missing as e:return not_found(str(e))
+        result=route(req,deadline)
+        origin=result.pop("_answer_origin","system")
+        if http_response is not None:http_response.headers["X-Answer-Origin"]=origin
+        return mask_final(result)
+    except Denied as e:
+        if http_response is not None:http_response.headers["X-Answer-Origin"]="system"
+        return no_access(str(e))
+    except Missing as e:
+        if http_response is not None:http_response.headers["X-Answer-Origin"]="system"
+        return not_found(str(e))
     except Exception:
         logging.exception("Request could not be completed")
+        if http_response is not None:http_response.headers["X-Answer-Origin"]="system"
         return not_found("I could not verify the answer from the available data.")
 
 def route(req,deadline):
