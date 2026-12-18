@@ -1,0 +1,3 @@
+# Install separately for offline evidence preparation and semantic retrieval.
+faster-whisper
+sentence-transformers

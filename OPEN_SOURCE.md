@@ -1,0 +1,17 @@
+# Open-source reuse and attribution
+
+We retain the official RAGnarök starter and scorer unchanged where appropriate. The LaneSure business logic, access guards, data joins and policy application are our own. Do not copy another hackathon participant's submission. This file records implementation dependencies and references.
+
+| Project | Repository | Integration |
+|---|---|---|
+| Faster Whisper | https://github.com/SYSTRAN/faster-whisper | Optional CPU INT8 local ASR via library API; source hash verified and stored outside public retrieval. Models must be downloaded/prepared separately. |
+| Sentence Transformers | https://github.com/huggingface/sentence-transformers | Optional local dense retrieval via library API; normalize embeddings and fuse rank lists. Apache-2.0 library; validate selected model's terms separately. |
+| scikit-learn | https://github.com/scikit-learn/scikit-learn | Existing character TF-IDF retrieval. |
+| PyMuPDF | https://github.com/pymupdf/PyMuPDF | Existing PDF extraction, render scanned pages; published licensing terms apply. |
+| Tesseract | https://github.com/tesseract-ocr/tesseract | Existing offline OCR. |
+| FastAPI | https://github.com/fastapi/fastapi | Official starter API contract. |
+| python-docx / openpyxl | https://github.com/python-openxml/python-docx / https://openpyxl.readthedocs.io/ | Existing Word/Excel extraction. |
+
+Considered but not adopted wholesale: RAGFlow, Docling, Haystack, insurance claims RAG prototypes, Guardrails AI/Presidio. These have overlapping capabilities but a migration would risk our tested baseline and undermine exact claim-specific guards. No code copied from those application repositories. No claim of optional model benchmark until the required model/dependencies are available and measured.
+
+Browser Web Speech API supplies an optional voice interface, not an offline ASR guarantee. Browser vendor processing may occur and microphone consent is requested by the browser. Use only synthetic demo information.

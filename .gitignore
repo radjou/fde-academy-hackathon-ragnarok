@@ -1,0 +1,25 @@
+# Keys and local settings never go to GitHub
+.env
+**/.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local clutter
+*.log
+.DS_Store
+answers.jsonl
+
+.cache/
+.pytest_cache/
+*.sqlite-journal
+*.db-journal
+
+# Private participant material: do not publish records or reviewed annotations
+/data/
+/scenarios/
+/hackathon/
+/app/reviewed_evidence.json
