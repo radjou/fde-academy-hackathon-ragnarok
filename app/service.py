@@ -103,6 +103,11 @@ def route(req,deadline):
     follow=bool(re.match(r"^(and\b|then\b|what about\b|how about\b|who has\b|who can\b|does it\b|is it\b)",q))
     if follow:
         cid=cid or prev.get("claim");gid=gid or prev.get("garage")
+        # A follow-up with a new claim but no repeated operation (for example,
+        # "What about claim B?") inherits only the last safe operation in this
+        # identity/role/conversation-scoped session.
+        if cid and prev.get("last_action") and not has(q,"status","payable","how much","calculate","amount","paid","authority","approve"):
+            q += " " + prev["last_action"]
     if has(q,"siu","fraud flag","fraud finding"):
         if u.role!="claims_manager":return no_access("SIU findings are restricted to Claims Managers.")
         # Protected data is intentionally not sent to any model. Authorized staff may inspect locally in a later module.
@@ -175,6 +180,7 @@ def route(req,deadline):
             if not t:return not_found("The remarks contain no usable verified information.")
             return response(t,None,["database: surveys"])
         if has(q,"status","has my claim moved","claim moved","being processed","being handled","progress of claim","claim progress"):
+            save(req,last_action="status")
             return response(f"Claim {cid} is {c['status']}.",c["status"],["database: claims"])
         if has(q,"intimated on time","intimation","reported on time"):
             v=wording(c["start_date"]);days=(date.fromisoformat(c["intimation_date"])-date.fromisoformat(c["loss_date"])).days
@@ -195,6 +201,7 @@ def route(req,deadline):
                     executive,manager,src=override;srcs.append(src)
                     role="Head of Claims" if calc["total_loss"] or calc["amount"]>manager else "Claims Manager" if calc["amount"]>executive else "Claims Executive"
                 return response(f"{role} has approval authority for assessed ₹{calc['amount']:,}.",role,srcs)
+            save(req,last_action="payable")
             return response(calc["note"],calc["amount"],calc["sources"]+([source(auth),f"{MANUAL}, section 9.5"] if delegated else []))
     if gid and has(q,"labour","labor","painting","denting","panel"):
         rows=query("SELECT city_tier FROM garages WHERE garage_id=?",(gid,))
