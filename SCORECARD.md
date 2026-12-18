@@ -1,6 +1,6 @@
 # RAGnarök scorecard
 
-**110 of 110 points** from the checked scenarios (44 of 44 handled). Voice (D9, 4 points) is shown in the video.
+**110 of 110 points** from the checked scenarios (44 of 44 handled). Voice (D9, 4 points) remains pending; this is a local run, not a deployed score.
 
 | Scenario | Level | Points | Handled | Note |
 |---|---|---|---|---|
