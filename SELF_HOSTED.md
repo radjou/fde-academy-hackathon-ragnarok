@@ -21,6 +21,7 @@ From a second terminal on that same host:
 
 ```bash
 python eval/benchmark_self_hosted.py --staff-id ST-003
+node eval/check_ui_dom.cjs
 python tools/runner.py --url http://127.0.0.1:8007/ask --questions scenarios/questions.jsonl --out /tmp/qwen-answers.jsonl
 python tools/score.py --key scenarios/key.jsonl --answers /tmp/qwen-answers.jsonl
 ```
@@ -29,7 +30,7 @@ The real-model benchmark checks answer content, exact clause/section (where defi
 
 ## Cloud Run canary (do not overwrite live service yet)
 
-The existing private source context `~/lanesure-deploy` contains synthetic data and cached audio. Copy it into a new folder. Download only the changed backend and candidate Dockerfile from the tested GitHub revision. In Cloud Shell:
+The existing private source context `~/lanesure-deploy` contains synthetic data and cached audio. Copy it into a new folder. Download the tested backend, dark-mode UI, and candidate Dockerfile from the same GitHub revision. In Cloud Shell:
 
 ```bash
 (
@@ -38,9 +39,10 @@ cd ~
 CANARY="$HOME/lanesure-selfhosted-$(date +%s)"
 cp -a "$HOME/lanesure-deploy" "$CANARY"
 cd "$CANARY"
-REV=c24c9cb938a6b718f2e54912265df7d53bfbdf06
+REV=01e5b4a4937cacf9b877419c0dc403c343fbee58
 BASE="https://raw.githubusercontent.com/radjou/fde-academy-hackathon-ragnarok/$REV"
-for F in app/app.py app/model.py app/service.py app/run_self_hosted.py Dockerfile.selfhosted; do
+mkdir -p app/static
+for F in app/app.py app/model.py app/service.py app/run_self_hosted.py app/static/index.html Dockerfile.selfhosted; do
   curl -fsSL --retry 2 "$BASE/$F" -o "$F"
 done
 cp Dockerfile.selfhosted Dockerfile
@@ -69,6 +71,14 @@ curl -sS -i --max-time 65 -H "Authorization: Bearer $(gcloud auth print-identity
 ```
 
 Look for `X-Answer-Origin: llm`, answer `2 working days`, and source `14_Grievance_Redressal_Policy.pdf, clause R2, page 1`. Repeat the independent checks, then the official scorer with the private fixture before directing public traffic to this configuration. No public production authentication is implied by the original synthetic demo role selector.
+
+To see the new dark UI without making the canary public, run the authenticated proxy in Cloud Shell and choose Web Preview on port 8080 (leave the proxy running):
+
+```bash
+gcloud run services proxy lanesure-selfhosted-canary --project project-33e6c298-4c8c-4874-b7b --region asia-south1 --port 8080
+```
+
+Select Claims Executive, enter ST-003 and try the grievance sample. Check the LLM-generated badge, deciding clause and read-aloud control; verify microphone/audio manually in a supported browser. The local UI JavaScript check used simulated DOM and stub speech (real Qwen backend); it is not a visual browser or D9 test.
 
 If validation fails, the original Cloud Run service is unaffected. Remove the trial service with:
 
