@@ -7,6 +7,8 @@ OpenRouter is configured as the optional LLM provider with NVIDIA Nemotron 3 Ult
 
 Added an original inline SVG robot mascot to the existing LaneSure UI, styled to match its teal and light palette. It has listening, thinking, answering, uncertain, and speaking expressions; it does not replace the evidence citations or LLM disclosure. Local suite: 45 tests pass.
 
+Latest user-reported run returned the safe not-found fallback; the exact grievance query retrieves the grievance policy in local retrieval. Updated the question input to clear immediately on send and auto-size to content. Increased the hosted completion budget to 800 tokens and added redacted Cloud Run diagnostics for missing provider config, HTTP errors, empty content/finish reason, invalid JSON, and failed citation validation. Local suite: 45 tests pass. Live Nemotron output remains unverified until redeploy and a successful response.
+
 LLM answer provenance is exposed through the `X-Answer-Origin` response header; the UI labels only model-generated answers while preserving the four-field `/ask` JSON contract and showing citations underneath. Local validation after this change: 45 tests pass. The new provenance UI is committed to GitHub; Cloud Run still needs redeployment for the live site to show the badge.
 
 ## Required final checks
