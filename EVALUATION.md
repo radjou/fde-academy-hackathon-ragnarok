@@ -55,3 +55,9 @@ Added three data-independent test modules:
 - `eval/test_model_resilience.py` (5 tests): simulated 429 fallback, malformed JSON fallback, rejection of invented citations, no-provider/deadline fail-closed behavior, and request timeout bounded by remaining budget. These use mocked HTTP responses; no API key or live model call is involved.
 
 The three-turn test exposed and led to a narrow fix in `app/service.py`: when a follow-up names a new claim without repeating the previous operation (e.g. “What about claim B?”), the app carries forward only the last supported action for the same user, role and conversation. The tests confirm claim switching and recovery after refusal. Full test suite: 41 methods passed. Official local scorer: 110/110 (53/53 requests) with the private transcript cache configured. These results are local; live deployment, cold-start/concurrency, and live Nemotron answer quality remain unverified.
+
+## Nemotron integration and provenance regression — 2026-12-19
+
+The repair adds five local test methods: evidence-ID mapping, Nemotron-specific request parameters, invalid response/abstention rejection, actual /ask with retrieved evidence and a simulated successful provider response, and actual /ask with a simulated null provider response. A valid model reply yields the original citation and `X-Answer-Origin: llm`; null content yields the safe fallback and `X-Answer-Origin: system`. Both preserve the exact four-field response body. Source membership is validated; this alone does not guarantee semantic entailment.
+
+Full local suite: 51/51 passing. The unchanged official automated scorer, run with `LLM_CHAIN=""` and the private transcript cache, returned 44/44 scenarios, 53/53 requests and 110/110 points. These scores are local and do not measure actual Nemotron inference. Live Nemotron, live badge rendering, independent answer correctness, live scorecard, and D9 voice remain pending.
