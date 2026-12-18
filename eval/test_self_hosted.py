@@ -56,6 +56,19 @@ class SelfHosted(unittest.TestCase):
         self.assertIsNone(answer)
         post.assert_not_called()
 
+    def test_question_echo_uses_validated_short_answer_or_abstains(self):
+        question='When must the desk be notified?'
+        for value, expected in [('within two working days','Within two working days.'),(None,None),(question,None)]:
+            with self.subTest(value=value):
+                output={'answer':question,'value':value,'sources':['E1'],'refused':False}
+                response=httpx.Response(200,json={'choices':[{'message':{'content':json.dumps(output)}}]},request=httpx.Request('POST','http://127.0.0.1:8081'))
+                answer,_=self.run_model(response,question)
+                if expected is None:self.assertIsNone(answer)
+                else:
+                    self.assertEqual(answer['answer'],expected)
+                    self.assertEqual(answer['sources'],[Chunk.source])
+                    self.assertEqual(answer['value'],value)
+
     def test_rejects_unknown_source_and_abstention(self):
         for result in [{'answer':'Guess','value':'yes','sources':['E9'],'refused':False},
                        {'answer':'Unknown','value':'not_found','sources':[],'refused':False}]:
