@@ -7,7 +7,7 @@ if env.exists():
     for line in env.read_text(encoding="utf-8-sig").splitlines():
         key,sep,val=line.strip().partition("=")
         if sep and not key.startswith("#"):os.environ.setdefault(key.strip(),val.strip())
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from service import handle
