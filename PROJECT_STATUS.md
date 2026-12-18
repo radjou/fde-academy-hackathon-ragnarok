@@ -1,5 +1,14 @@
 # Project status — live ledger
 
+## Self-hosted Qwen3-4B candidate — 2026-12-19
+
+User approved replacing OpenRouter after validation. Implemented `SELF_HOSTED_LLM=1` in `app/model.py` with a fixed private llama.cpp loopback endpoint, no API key, no hosted fallback or proxy, structured JSON and original evidence mapping. New `app/run_self_hosted.py` supervises local inference and the normal API; the deterministic service stays available if the model cannot start or exits. `Dockerfile.selfhosted` downloads pinned/checksummed Qwen3-4B Q4_K_M (2.497 GB) and llama.cpp b6500. Default Dockerfile and deployed service are unchanged pending cloud canary. Code and reproducible benchmark are in GitHub at c24c9cb; exact R/S clauses are derived from page text.
+
+- Actual local Qwen inference through /ask, 8 CPU threads: 8/8 independent probes passed (6 grounded LLM answers with required clause/section and origin header, 2 unsupported prompts safely abstained with system origin). Median 15.10s; max 21.06s. Combined sampled process RSS about 4.85 GiB (model + API + supervisor, not peak/container limit). Initial eight-chunk trial passed answer content but was slower (22.92–45.89s for positives), with page-only citations for grievance/surveyor; four-chunk context and explicit clause splitting fixed this.
+- Local regression suite 56/56; unchanged official scorer with self-hosted mode enabled 53/53 requests, 44/44 scenarios and 110/110. Logs show 8 model calls for 8 independent probes; official requests used deterministic paths. Separately official scorer with model disabled also returned 110/110. Missing-weight smoke test left /health available and returned safe system fallback. No Docker/cloud build, live cloud score, concurrency load, voice D9 or new UI deployment verified.
+- Next: private Cloud Run canary using 8 vCPU, 8 GiB, concurrency 1, min 0/max 1, no mounted OpenRouter secret, existing private build inputs. See [SELF_HOSTED.md](SELF_HOSTED.md) for exact commands; preserve original service until cloud acceptance. Cloud compute/build/image storage consume credits; delete the new service independently when finished. Local evidence quality is encouraging, not a guarantee on hidden cases.
+
+
 ## Immediate Nemotron and response-origin repair — 2026-12-19
 
 - User-reported Cloud Run revision `fde-academy-hackathon-ragnarok-00004-2hh` was deployed successfully in `asia-south1`. Its environment selects only NVIDIA Nemotron via OpenRouter and uses a Secret Manager reference; the user has intentionally not deployed the dark UI yet.
