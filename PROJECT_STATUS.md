@@ -15,9 +15,16 @@ OpenRouter is configured as the optional LLM provider with NVIDIA Nemotron 3 Ult
 - [x] Official local score and independent regression tests (110/110, 41 test methods; generated chatbot matrix (300 status/ownership, 100 payable routing, 100 refusals) and official scorer rerun 110/110; five added security regressions passed for phone/email masking, Aadhaar redaction, survey-note prompt injection, SQL-shaped claim input, and identity-role mismatch)
 - [x] Recall@1/@5 by modality + measured ablation (18 probes; audio separate)
 - [x] Public GitHub source-only repository synchronized (private kit excluded)
-- [ ] Live endpoint and live scorecard (private build context prepared; hosting account needed)
+- [ ] Live endpoint and live scorecard (private build context prepared; Google Cloud account created; project billing/deployment pending)
 - [ ] Evidence/screen recording + submission
 
 Additional validation on 2026-12-19: the current GitHub application source passed all 41 local test methods and the unchanged official runner/scorer (53/53 requests; 110/110) against the private fixture. The offline recording transcript cache was supplied through `AUDIO_CACHE=runtime/audio`. Five security regressions, six independent calculator boundary tests, three conversation/identity tests and five mocked model-resilience tests were added. One follow-up intent inheritance gap was found and fixed in `app/service.py`. These results do not establish hidden-set or live endpoint performance.
 
 The official runner was rerun after the follow-up fix: 53/53 requests and 110/110 automated points. D9 remains unverified, and model-provider tests were mocked rather than live OpenRouter calls.
+
+## Cloud Run preparation — 2026-12-19
+- Created a private deployment archive, `LaneSure_Cloud_Run_Deploy.zip`, from the participant deployment fixture with refreshed application source. It preserves synthetic data and the prepared `runtime/audio` cache, and excludes the API key, answer key, scenarios, evaluation harness, local models and developer tools.
+- Corrected `.gcloudignore` so Cloud Build keeps the private `data/` and `runtime/audio/` inputs while excluding secret and evaluation files. The earlier `#!include:.gitignore` pattern would have omitted those required runtime inputs.
+- Corrected `.dockerignore` to exclude evaluation assets and set the Docker default to the single requested hosted model, Nemotron. Runtime credentials are injected from Secret Manager.
+- Current public GitHub commits: `.gcloudignore` c3789de, `.dockerignore` 91a2ff6, Dockerfile 6fe4524.
+- The user's Google Cloud account exists. The project ID, billing linkage, deployment, live endpoint scorecard, voice demo and recording remain pending. Never request or store the OpenRouter key in chat or GitHub.
