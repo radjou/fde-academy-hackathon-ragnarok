@@ -10,12 +10,14 @@ OpenRouter is configured as the optional LLM provider with NVIDIA Nemotron 3 Ult
 - [x] Document ingestion and lexical hybrid retrieval (dense optional, benchmarked)
 - [x] Authority and date rules, advanced scanned modalities (human-reviewed source annotations validated with SHA-256)
 - [x] Audio ASR: Faster Whisper base.en prepared local hash-verified transcript; E5 passed
-- [ ] Reliable free/open LLM validated for unseen policy answers (OpenRouter fallback chain configured; completions and independent evaluation pending; local Qwen 0.5B failed)
+- [ ] Reliable free/open LLM validated for unseen policy answers (Nemotron direct API smoke passed; mocked provider-chain 429/malformed-output behavior passed; live app-level Nemotron answer quality remains pending; local Qwen 0.5B failed)
 - [ ] Voice demo; page supports browser speech I/O on compatible browsers
-- [x] Official local score and independent regression tests (110/110, 27 test methods; generated chatbot matrix (300 status/ownership, 100 payable routing, 100 refusals) and official scorer rerun 110/110; five added security regressions passed for phone/email masking, Aadhaar redaction, survey-note prompt injection, SQL-shaped claim input, and identity-role mismatch)
+- [x] Official local score and independent regression tests (110/110, 41 test methods; generated chatbot matrix (300 status/ownership, 100 payable routing, 100 refusals) and official scorer rerun 110/110; five added security regressions passed for phone/email masking, Aadhaar redaction, survey-note prompt injection, SQL-shaped claim input, and identity-role mismatch)
 - [x] Recall@1/@5 by modality + measured ablation (18 probes; audio separate)
 - [x] Public GitHub source-only repository synchronized (private kit excluded)
 - [ ] Live endpoint and live scorecard (private build context prepared; hosting account needed)
 - [ ] Evidence/screen recording + submission
 
-Additional validation on 2026-12-19: the current GitHub application source passed all 27 local test methods and the unchanged official runner/scorer (53/53 requests; 110/110) against the private fixture. The offline recording transcript cache was supplied through `AUDIO_CACHE=runtime/audio`. Five new security regression tests were added to `eval/test_hidden_security.py`; no application change was needed for these cases. These results do not establish hidden-set or live endpoint performance.
+Additional validation on 2026-12-19: the current GitHub application source passed all 41 local test methods and the unchanged official runner/scorer (53/53 requests; 110/110) against the private fixture. The offline recording transcript cache was supplied through `AUDIO_CACHE=runtime/audio`. Five security regressions, six independent calculator boundary tests, three conversation/identity tests and five mocked model-resilience tests were added. One follow-up intent inheritance gap was found and fixed in `app/service.py`. These results do not establish hidden-set or live endpoint performance.
+
+The official runner was rerun after the follow-up fix: 53/53 requests and 110/110 automated points. D9 remains unverified, and model-provider tests were mocked rather than live OpenRouter calls.
