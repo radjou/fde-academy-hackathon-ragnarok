@@ -1,5 +1,18 @@
+# Keep the private synthetic data and prepared audio cache in Cloud Build context.
+# Do not include credentials, local environments, answer keys, or developer-only assets.
 .gcloudignore
 .git
-#!include:.gitignore
+**/.env
+**/__pycache__/
+*.py[cod]
+venv/
+.venv/
+.cache/
+.pytest_cache/
 screenshots/
 hackathon/
+eval/
+scenarios/
+answers.jsonl
+models/
+tools/
