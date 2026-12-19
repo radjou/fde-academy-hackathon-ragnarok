@@ -65,6 +65,13 @@ class FeedbackMemoryTests(unittest.TestCase):
         self.assertIsNone(memory.remember_pending("Call me at +91 9876543210",
             "claims_executive", "ST-003", "test-conversation", self.context_hash, self.context, self.answer))
 
+
+    def test_context_fingerprint_covers_complete_retrieved_text(self):
+        original = {"source": "policy.pdf", "text": "x" * 1600 + "first"}
+        changed = {"source": "policy.pdf", "text": "x" * 1600 + "second"}
+        self.assertNotEqual(memory.evidence_snapshot([original])[0],
+                            memory.evidence_snapshot([changed])[0])
+
     def test_disabled_memory_is_a_noop(self):
         with patch.dict(os.environ, {"FEEDBACK_DB_PATH": ""}):
             self.assertFalse(memory.enabled())
