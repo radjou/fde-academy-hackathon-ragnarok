@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sqlite3
+from contextlib import contextmanager
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,16 +43,35 @@ def _connect() -> sqlite3.Connection:
             status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected')),
             user_feedback TEXT,
             user_comment TEXT,
+            created_by TEXT NOT NULL DEFAULT '',
+            conversation_id TEXT,
             reviewer_note TEXT,
             reviewer_id TEXT,
             created_at TEXT NOT NULL,
             reviewed_at TEXT
         )
     """)
+    columns = {row[1] for row in db.execute("PRAGMA table_info(answer_memory)")}
+    if "created_by" not in columns:
+        db.execute("ALTER TABLE answer_memory ADD COLUMN created_by TEXT NOT NULL DEFAULT ''")
+    if "conversation_id" not in columns:
+        db.execute("ALTER TABLE answer_memory ADD COLUMN conversation_id TEXT")
     db.execute("""CREATE INDEX IF NOT EXISTS answer_memory_match
         ON answer_memory(status, normalized_question, role, context_hash)""")
     db.commit()
     return db
+
+@contextmanager
+def _database():
+    db = _connect()
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 def normalize_question(question: str) -> str:
     return " ".join(question.casefold().split())
@@ -87,7 +107,7 @@ def _safe_question(question: str) -> bool:
 def lookup_approved(question: str, role: str, context_hash: str) -> tuple[dict | None, str | None]:
     if not enabled() or not _safe_question(question):
         return None, None
-    with _connect() as db:
+    with _database() as db:
         row = db.execute("""
             SELECT answer_id, answer_json FROM answer_memory
             WHERE status='approved' AND normalized_question=? AND role=? AND context_hash=?
@@ -103,8 +123,8 @@ def lookup_approved(question: str, role: str, context_hash: str) -> tuple[dict |
         return None, None
     return answer, row["answer_id"]
 
-def remember_pending(question: str, role: str, context_hash: str,
-                     evidence_context: str, answer: dict) -> str | None:
+def remember_pending(question: str, role: str, user_id: str, conversation_id: str | None,
+                     context_hash: str, evidence_context: str, answer: dict) -> str | None:
     if not enabled() or not _safe_question(question):
         return None
     if answer.get("refused") or answer.get("value") == "not_found":
@@ -121,11 +141,12 @@ def remember_pending(question: str, role: str, context_hash: str,
         db.execute("""
             INSERT INTO answer_memory
                 (answer_id,question,normalized_question,role,context_hash,evidence_context,
-                 answer_json,status,created_at)
-            VALUES (?,?,?,?,?,?,?,'pending',?)
+                 answer_json,status,created_at,created_by,conversation_id)
+            VALUES (?,?,?,?,?,?,?,'pending',?,?,?)
         """, (answer_id, question[:1000], normalize_question(question),
               role[:40], context_hash, evidence_context[:24000],
-              json.dumps(payload, ensure_ascii=False, separators=(",", ":")), now))
+              json.dumps(payload, ensure_ascii=False, separators=(",", ":")), now,
+              user_id[:80], (conversation_id or "")[:150] or None))
     return answer_id
 
 def record_user_feedback(answer_id: str, user_id: str, helpful: bool,
@@ -137,10 +158,10 @@ def record_user_feedback(answer_id: str, user_id: str, helpful: bool,
             UPDATE answer_memory
             SET user_feedback=?, user_comment=?,
                 status=CASE WHEN ?='needs_review' AND status='approved' THEN 'pending' ELSE status END
-            WHERE answer_id=?
+            WHERE answer_id=? AND created_by=?
         """, ("helpful" if helpful else "needs_review",
               (comment or "").strip()[:500] or None,
-              "needs_review" if not helpful else "helpful", answer_id))
+              "needs_review" if not helpful else "helpful", answer_id, user_id[:80]))
         return cursor.rowcount == 1
 
 def pending_items(limit: int = 50) -> list[dict]:
