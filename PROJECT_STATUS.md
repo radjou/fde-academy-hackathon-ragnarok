@@ -78,3 +78,7 @@ UI commit `1fba2de`: the conversation now occupies a bounded scrollable chat pan
 ## 2026-12-19 — Recording uploaded
 
 User supplied their Google Drive recording folder: https://drive.google.com/drive/folders/1TYaGRW0q6DgScQltuKhyJAD_Jkuw6juz. Added link to the submission table in README (commit `12363a7`). Verified in a signed-out browser: folder shows `Radjou - FDE Ragnoark Video.mp4` (31.3 MB); preview playback progresses and reports duration **6:32**. Official video guidance requires 8–10 minutes, so the current upload is below the stated minimum. Recommend replacing/extending the video before final submission; do not claim full D9 demonstration verified because content was not reviewed. Final submission itself is not confirmed.
+
+## 2026-12-19 — Demo attribution
+
+Added `Radjou S (Cohort 3) demo` next to LaneSure – Claims Desk in the top bar, with responsive wrapping (UI commit `ee96ea9`). Verified the committed HTML. Requires redeployment to the existing self-hosted service; no backend or scoring logic changed.
