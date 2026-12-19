@@ -308,7 +308,7 @@ def route(req,deadline):
             model["_answer_origin"]="llm"
             if context_hash and context_snapshot:
                 try:
-                    answer_id=remember_pending(raw,u.role,context_hash,context_snapshot,model)
+                    answer_id=remember_pending(raw,u.role,u.id,req.conversation_id,context_hash,context_snapshot,model)
                     if answer_id:model["_feedback_id"]=answer_id
                 except Exception:
                     logging.warning("Optional feedback memory write unavailable",exc_info=True)
