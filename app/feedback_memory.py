@@ -77,17 +77,21 @@ def normalize_question(question: str) -> str:
     return " ".join(question.casefold().split())
 
 def evidence_snapshot(chunks) -> tuple[str, str]:
-    rows = []
+    fingerprint_rows = []
+    stored_rows = []
     for chunk in chunks:
         text = getattr(chunk, "text", "")
         source = getattr(chunk, "source", "")
         if isinstance(chunk, dict):
             text = chunk.get("text", text)
             source = chunk.get("source", source)
-        rows.append({"source": str(source)[:500], "text": str(text)[:1600]})
-    encoded = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    digest = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
-    return digest, encoded[:24000]
+        source, text = str(source), str(text)
+        fingerprint_rows.append({"source": source, "text": text})
+        stored_rows.append({"source": source[:500], "text": text[:1600]})
+    canonical = json.dumps(fingerprint_rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    snapshot = json.dumps(stored_rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return digest, snapshot[:24000]
 
 def _safe_question(question: str) -> bool:
     q = question.strip()
