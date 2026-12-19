@@ -2,14 +2,42 @@
 
 Built for FDE Academy RAGnarök, Goa, 18–19 December 2026. Fictional synthetic data only.
 
+An evidence-grounded, read-only motor-claims assistant for customers, Claims Executives and Claims Managers.
+
 | Submission item | Status |
 |---|---|
 | Live self-hosted demo | [https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/](https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/) |
-| Official automated score | [110/110 live](SCORECARD.md) |
+| API + Swagger | [POST /ask](https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/ask) · [Interactive docs](https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/docs) |
+| Official automated score | [110/110 live — final URL](SCORECARD.md) |
 | Walkthrough video | [Watch the recorded walkthrough (Google Drive)](https://drive.google.com/drive/folders/1TYaGRW0q6DgScQltuKhyJAD_Jkuw6juz) |
 | D9 voice demo | Included in the walkthrough video (participant-confirmed; evaluator review pending) |
+| Participant | Radjou S (Cohort 3) — [@radjou](https://github.com/radjou) |
 
 Start with [BRD.md](BRD.md), [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md). The official kit specifications belong in hackathon/. The public repository is source-only: obtain the original participant kit separately, then place its data/, scenarios/, hackathon/ and tools/ directories locally. Keep the supplied record data, reviewed source annotations and transcription cache private. Set REVIEWED_EVIDENCE_PATH to the private annotations JSON. Without the reviewed annotation file, source-dependent features fail closed and the published local score is not reproducible. Never upload these private inputs to a public repository.
+
+## What it does
+
+- **Policy evidence:** “What is the reporting deadline?” — returns the applicable policy version and a deciding clause.
+- **Claim computations:** “Work out the payable amount under the policy terms.” — computes depreciation and deductibles using read-only claim records and deterministic rules.
+- **Authorized multimodal answers:** “When is a complaint from a recorded helpline call due for resolution?” — uses the verified transcript and grievance policy, while refusing requests beyond authorized claims access.
+
+## How it works
+
+[Architecture diagram and recording walkthrough](VIDEO_WALKTHROUGH.md). The router checks the supplied authenticated identity and role before choosing read-only queries, deterministic rules or evidence retrieval with the private Qwen model; it returns the same four-field API in every supported route.
+
+## Build milestones
+
+| Milestone | Measured result |
+|---|---|
+| Initial deterministic baseline | 78/110 |
+| Reviewed scan evidence, scope and policy dates | 106/110 |
+| Local audio transcription and date extraction | 110/110 |
+| Self-hosted Qwen and public Cloud Run | 110/110 live |
+| Final URL revalidation | 110/110, 53/53 requests; 58/58 local test methods |
+
+## Built with
+
+Python 3.12, FastAPI/Uvicorn, read-only SQLite, PyMuPDF, Tesseract, python-docx, openpyxl, scikit-learn lexical hybrid search, Faster Whisper/FFmpeg, optional BGE ONNX, Qwen3-4B GGUF with llama.cpp, browser Web Speech and speechSynthesis, Docker, Google Cloud Run, GitHub, and ChatGPT for coding assistance and test review. See [OPEN_SOURCE.md](OPEN_SOURCE.md).
 
 ## Run locally
 ```bash
@@ -23,7 +51,7 @@ POST /ask and Swagger /docs on 127.0.0.1:8000. Configure free providers with app
 python tools/runner.py --url http://127.0.0.1:8000/ask --questions scenarios/questions.jsonl --out answers.jsonl
 python tools/score.py --scorecard SCORECARD.md
 ```
-Live public self-hosted URL verified; official live score 110/110. Walkthrough video uploaded; D9 remains subject to evaluator review; see [SCORECARD.md](SCORECARD.md). Voice input/output demonstration is included in the submitted recording, as confirmed by the participant. See [DEPLOYMENT.md](DEPLOYMENT.md) for private build-context setup. See EVALUATION.md. No public test answers are embedded in runtime.
+Latest public self-hosted URL verified; official live score 110/110, 53/53 requests, zero errors (median 3.42s, max 50.11s). Walkthrough video uploaded; D9 remains subject to evaluator review; see [SCORECARD.md](SCORECARD.md). Voice input/output demonstration is included in the submitted recording, as confirmed by the participant. See [DEPLOYMENT.md](DEPLOYMENT.md) for private build-context setup. See EVALUATION.md. No public test answers are embedded in runtime.
 
 ## Optional open-source extensions
 See [OPEN_SOURCE.md](OPEN_SOURCE.md) for attribution and design choices. Install app/requirements-optional.txt separately if preparing local models. For the recording, obtain a CTranslate2-compatible Faster Whisper model locally, then run `python app/audio.py --model-dir /path/to/model`. Keep the generated hash-verified transcript cache private; set AUDIO_CACHE to its persisted directory at runtime. Enable local semantic retrieval with EMBEDDING_MODEL_DIR. Browser text and voice interface at `/`; voice depends on browser support and is not awarded until demonstrated.
@@ -38,4 +66,4 @@ To prepare public model weights separately (no API credentials required), instal
 
 ## Optional self-hosted Qwen3-4B
 
-The locally validated CPU-only model candidate runs without OpenRouter via llama.cpp on private loopback. See [SELF_HOSTED.md](SELF_HOSTED.md) for local and private cloud-canary setup and [EVALUATION.md](EVALUATION.md) for measured 8/8 model probes, 58 passing local unit tests and 110/110 official automated points. The public self-hosted candidate is now validated at 110/110 live; the old hosted service remains separate. Latest question-echo fix and contained conversation/composer UI are in GitHub (UI `1fba2de`), not yet deployed. Latest local validation: 58/58 unit tests and 110/110 automated points. See [VIDEO_WALKTHROUGH.md](VIDEO_WALKTHROUGH.md) for the architecture diagram and recording checklist. The walkthrough is linked in the submission table; the Drive folder and playback were verified; D9 is included in the video per participant confirmation, and judging remains pending.
+The locally validated CPU-only model candidate runs without OpenRouter via llama.cpp on private loopback. See [SELF_HOSTED.md](SELF_HOSTED.md) for local and private cloud-canary setup and [EVALUATION.md](EVALUATION.md) for measured 8/8 model probes, 58 passing local unit tests and 110/110 official automated points. The public self-hosted candidate is now validated at 110/110 live; the old hosted service remains separate. Latest UI is visible on the final public URL; the official scorer was rerun against that URL. Latest local validation: 58/58 unit tests and 110/110 automated points. See [VIDEO_WALKTHROUGH.md](VIDEO_WALKTHROUGH.md) for the architecture diagram and recording checklist. The walkthrough is linked in the submission table; the Drive folder and playback were verified; D9 is included in the video per participant confirmation, and judging remains pending. The previous observed recording length was 6:32; the brief requests 8–10 minutes. See the [requirements audit](REQUIREMENTS_AUDIT.md) for remaining gaps.
