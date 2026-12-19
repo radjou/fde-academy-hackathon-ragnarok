@@ -1,6 +1,6 @@
 # RAGnarök scorecard
 
-**Live validation:** 2026-12-19 IST, https://lanesure-selfhosted-canary-tkym3njsqa-el.a.run.app. Original runner/scorer; 53/53 API calls, 0 errors. D9 voice/video still pending (the generated line below is scorer boilerplate).
+**Latest live validation:** 19 December 2026 IST, https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/ask. Original official runner and scorer; hashes matched original starter files after line-ending normalization. 53/53 requests, 0 errors, total 254s, median 3,423ms, p95 5,501ms (nearest lower empirical rank), maximum 50,112ms. D9 voice included in recording per participant; judge evaluation pending (up to 4 points).
 
 **110 of 110 points** from the checked scenarios (44 of 44 handled). Voice (D9, 4 points) is shown in the video.
 
@@ -51,4 +51,4 @@
 | F7 Chain of circulars | 3 | 3 of 3 | Yes | right answer, with a source |
 | F8 Ambiguous request | 2 | 2 of 2 | Yes | right answer, with a source |
 
-Median answer time: 3338 ms. Made with `tools/score.py`.
+Median answer time: 3423 ms. Made with `tools/score.py`.
