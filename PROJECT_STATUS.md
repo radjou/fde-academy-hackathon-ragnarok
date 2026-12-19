@@ -82,3 +82,7 @@ User supplied their Google Drive recording folder: https://drive.google.com/driv
 ## 2026-12-19 — Demo attribution
 
 Added `Radjou S (Cohort 3) demo` next to LaneSure – Claims Desk in the top bar, with responsive wrapping (UI commit `ee96ea9`). Verified the committed HTML. Requires redeployment to the existing self-hosted service; no backend or scoring logic changed.
+
+## 2026-12-19 — D9 recording confirmation
+
+Participant confirmed the voice demonstration is included in the uploaded walkthrough video. README now records D9 as included in the recording, awaiting evaluator review. No separate recording is needed for D9. Automated score remains 110/110, with up to 4 additional D9 points subject to judging; the assistant has not independently reviewed the entire video.
