@@ -37,8 +37,8 @@ class FeedbackMemoryTests(unittest.TestCase):
                                                 self.context_hash), (self.answer, answer_id))
 
     def test_reuse_requires_exact_question_role_and_evidence(self):
-        answer_id = memory.remember_pending(self.question, "claims_executive",
-                                            self.context_hash, self.context, self.answer)
+        answer_id = memory.remember_pending(self.question, "claims_executive", "ST-003",
+                                            "test-conversation", self.context_hash, self.context, self.answer)
         memory.review_answer(answer_id, "approve", "reviewer-1")
         self.assertIsNone(memory.lookup_approved("How does towing work?", "claims_executive",
                                                  self.context_hash)[0])
@@ -48,10 +48,11 @@ class FeedbackMemoryTests(unittest.TestCase):
                                                  "b" * 64)[0])
 
     def test_rejected_and_user_flagged_answers_are_not_reused(self):
-        answer_id = memory.remember_pending(self.question, "claims_executive",
-                                            self.context_hash, self.context, self.answer)
+        answer_id = memory.remember_pending(self.question, "claims_executive", "ST-003",
+                                            "test-conversation", self.context_hash, self.context, self.answer)
         memory.review_answer(answer_id, "approve", "reviewer-1")
-        self.assertTrue(memory.record_user_feedback(answer_id, "ST-OTHER", False, "Please check clause"))
+        self.assertFalse(memory.record_user_feedback(answer_id, "ST-OTHER", False, "Please check clause"))
+        self.assertTrue(memory.record_user_feedback(answer_id, "ST-003", False, "Please check clause"))
         self.assertIsNone(memory.lookup_approved(self.question, "claims_executive",
                                                  self.context_hash)[0])
         memory.review_answer(answer_id, "reject", "reviewer-2")
