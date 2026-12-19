@@ -37,3 +37,8 @@ Target 110/110 automated plus 4/4 demonstrated voice, zero known privacy leaks, 
 
 ## Implementation milestones
 M1 persistent context, read-only API + role enforcement, claim math, tests; M2 format ingestion and lexical/semantic retrieval with citation metadata; M3 temporal/authority and advanced source handling; M4 LLM provider fallback and voice UI; M5 evaluation/ablation, live deploy, evidence/video. PROJECT_STATUS.md tracks actual progress and blockers. Do not declare complete until live evaluation and demo are verified.
+
+
+## Optional user-requested extension: human review and feedback memory
+
+This enhancement is separate from the official scorer contract. It adds optional, human-approved reuse for generic, cited model answers. It must retain the exact four-field POST /ask response, read-only claims data, deterministic claim calculations, existing authorization and refusal behavior. The requester can rate or flag an answer; only an authenticated reviewer may approve or reject it. A stored answer is reusable only when normalized question, role, and retrieved evidence fingerprint all match exactly. The feature is disabled unless a separate feedback-store path is configured. See HITL_FEEDBACK.md. This extension does not claim an improvement to the official score.
