@@ -9,7 +9,7 @@ from retrieval import Retriever
 from model import answer_from_evidence
 from audio import call_deadline
 from evidence import annotations, entries, source, by_claim, authorized, approval_override, intimation_override, siu_finding
-from feedback_memory import evidence_snapshot, lookup_approved, remember_pending
+from feedback_memory import enabled as feedback_enabled, evidence_snapshot, lookup_approved, remember_pending
 
 def response(answer,value=None,sources=(),refused=False):
     return dict(answer=answer,value=value,sources=list(sources),refused=refused)
@@ -294,15 +294,16 @@ def route(req,deadline):
         # The optional feedback store is isolated from claims data and must never
         # interrupt the established retrieval/model path if unavailable.
         context_hash=context_snapshot=None
-        try:
-            context_hash,context_snapshot=evidence_snapshot(chunks)
-            cached,answer_id=lookup_approved(raw,u.role,context_hash)
-            if cached:
-                cached["_answer_origin"]="human-approved"
-                cached["_feedback_id"]=answer_id
-                return cached
-        except Exception:
-            logging.warning("Optional feedback memory lookup unavailable",exc_info=True)
+        if feedback_enabled():
+            try:
+                context_hash,context_snapshot=evidence_snapshot(chunks)
+                cached,answer_id=lookup_approved(raw,u.role,context_hash)
+                if cached:
+                    cached["_answer_origin"]="human-approved"
+                    cached["_feedback_id"]=answer_id
+                    return cached
+            except Exception:
+                logging.warning("Optional feedback memory lookup unavailable",exc_info=True)
         model=answer_from_evidence(raw,chunks,deadline)
         if model:
             model["_answer_origin"]="llm"
