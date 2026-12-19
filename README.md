@@ -4,7 +4,7 @@ Built for FDE Academy RAGnarök, Goa, 18–19 December 2026. Fictional synthetic
 
 | Submission item | Status |
 |---|---|
-| Live self-hosted demo | [https://lanesure-selfhosted-canary-tkym3njsqa-el.a.run.app](https://lanesure-selfhosted-canary-tkym3njsqa-el.a.run.app) |
+| Live self-hosted demo | [https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/](https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/) |
 | Official automated score | [110/110 live](SCORECARD.md) |
 | Walkthrough video | [Watch the recorded walkthrough (Google Drive)](https://drive.google.com/drive/folders/1TYaGRW0q6DgScQltuKhyJAD_Jkuw6juz) |
 | D9 voice demo | Included in the walkthrough video (participant-confirmed; evaluator review pending) |
