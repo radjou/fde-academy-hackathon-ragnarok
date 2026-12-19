@@ -58,11 +58,9 @@ See [OPEN_SOURCE.md](OPEN_SOURCE.md) for attribution and design choices. Install
 
 Local model options: `BGE_ONNX_DIR` points to a local BGE-small-en-v1.5 ONNX model directory; `LOCAL_LLM_DIR` points to a Qwen2.5 CT2 INT8 model directory. Qwen 0.5B ran but did not meet answer-quality checks, so keep disabled for the contest baseline. See EVALUATION.md for actual independent measurements and OPEN_SOURCE.md for attribution. Offline ASR also requires FFmpeg.
 
-### Optional OpenRouter LLM
+## Open-source Qwen3-4B and voice
 
-The configured hosted LLM is NVIDIA Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b:free`) through OpenRouter's free endpoint. Copy `app/.env.example` to `app/.env`; keep both `LLM_CHAIN` and `OPENROUTER_API_KEY` there. The key is read only by the optional generic-evidence answer path; deterministic claim authorization, database access, and payout calculations remain in application code. The direct Nemotron smoke request returned `OK`; independent answer-quality checks remain pending. Free endpoint availability and rate limits can change.
-
-To prepare public model weights separately (no API credentials required), install the optional requirements and use `python tools/prepare_local_models.py --asr --dense`. Run `python app/audio.py --model-dir models/whisper-base-en`; set `BGE_ONNX_DIR=models/bge-small-en` for dense search. The optional experimental `--llm` downloads a model that did not pass our independent answer checks.
+LaneSure runs the open-source Qwen3-4B model locally inside the Cloud Run service using llama.cpp, with no OpenRouter or Nemotron dependency. The model is used for evidence-grounded answers to policy and claims questions after the application retrieves relevant document passages; authorization checks, database lookups and payout calculations stay in deterministic application code. Users can enter questions by typing or using audio input through the browser microphone. They can also select **Read aloud** to hear the assistant’s answer.
 
 ## Optional self-hosted Qwen3-4B
 
