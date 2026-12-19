@@ -6,7 +6,7 @@ Keep the live URL and citations readable. Do not show secrets, private participa
 
 ## Architecture
 
-![LaneSure Claims Intelligence architecture diagram](docs/lanesure-architecture.svg)
+![LaneSure Claims Intelligence architecture diagram](docs/lanesure-architecture.webp)
 
 The diagram covers the `POST /ask` flow: typed or browser-microphone input; demo role and identity checks; safe intent routing; read-only database lookups and deterministic calculations; policy evidence ingestion and retrieval; self-hosted Qwen3-4B answer writing; and structured answers with values, citations and refusal state. The UI can optionally read answers aloud. Demo identities are synthetic, so this is not production authentication.
 
