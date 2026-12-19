@@ -1,39 +1,43 @@
 # LaneSure — recording walkthrough
 
-The official walkthrough is 8–10 minutes in English. Keep the URL and citations readable; do not show secrets, private participant records or the answer key.
+The official walkthrough brief asks for an 8–10 minute English screen recording. The uploaded recording reviewed for this guide is **6:31.7**. The timecodes below match that recording; they are playback markers, not a suggestion to stretch it. If this is the final submission video, note that it is shorter than the requested duration.
 
-## Architecture (show this diagram)
+Keep the live URL and citations readable. Do not show secrets, private participant records or the answer key.
 
-```mermaid
-flowchart TD
-    A["Private data room: PDFs, scans, images, DOCX, XLSX, WAV"] --> B["Ingestion and reviewed evidence / hash-verified ASR"]
-    B --> C["Chunks + metadata: file, locator, scope, dates"]
-    C --> D["Hybrid lexical retrieval and ranking"]
-    U["Browser: text or push-to-talk"] --> E["POST /ask: validation, role, identity and safety"]
-    E --> F{"Authorized intent and route"}
-    F -->|Decline| G["Safe refusal"]
-    F -->|Claim or calculation| H["Read-only data lookup and deterministic policy rules"]
-    F -->|Document question| D
-    D --> I["Evidence selection + local Qwen3-4B / llama.cpp"]
-    H --> J["Answer, value, sources, refused"]
-    I --> J
-    G --> J
-    J --> K["Contained chat: citations, origin badge, read aloud"]
-```
+## Architecture
 
-The language model is private loopback and not responsible for unrestricted SQL or approvals. Reviewed scan evidence is hash-bound; unreadable evidence fails closed. Optional dense retrieval was measured locally, not enabled by default in the cloud.
+![LaneSure Claims Intelligence architecture diagram](docs/lanesure-architecture.svg)
 
-## Recording order
+The diagram covers the `POST /ask` flow: typed or browser-microphone input; demo role and identity checks; safe intent routing; read-only database lookups and deterministic calculations; policy evidence ingestion and retrieval; self-hosted Qwen3-4B answer writing; and structured answers with values, citations and refusal state. The UI can optionally read answers aloud. Demo identities are synthetic, so this is not production authentication.
 
-| Time | Show |
+The language model does not run database queries, perform authorization or calculate payouts. The app supplies retrieved evidence and deterministic values to the answer writer. Offline transcription and browser speech input are distinct features.
+
+## Actual recording timecodes
+
+| Time | What is spoken or shown |
 |---|---|
-| 0:00–1:55 | Original requirements, first-hour plan, commit history, AI tooling and failure/fix; baseline 78 → 106 → 110 |
-| 1:55–3:25 | Repository, ingestion/retrieval/domain/service/model/audio modules, README, private-data boundaries, eval and scorecard |
-| 3:25–7:35 | This diagram; live URL; scenario from each level, read-only payout, multimodal evidence, refusal, source locators, actual voice in/out (D9), genuine LLM-origin badge; retrieval benchmark |
-| 7:35–9:10 | Trade-offs, limitations, next-week plan, real-insurer controls and lessons |
+| 00:00–00:51 | Hackathon brief, LaneSure goal, data-room challenges and order of work. |
+| 00:51–01:59 | GitHub repository tour: ingestion, evidence handling, audio transcription and project URL. |
+| 01:59–03:32 | Architecture diagram and explanation of chunking, metadata, role checks, routing, the local Qwen model and response fields. |
+| 03:32–04:05 | Switch to the live app and introduce the role/demo. The spoken policy question begins at about 04:05. |
+| 04:05–04:30 | Voice question: “Under the current private car wording, how soon after a loss must an own-damage claim be intimated?” |
+| 04:30–04:40 | Answer appears: 48 hours, with `15_Policy_Wording_Private_Car_v5.pdf, clause F1` visible as the citation. A Read aloud control is visible. |
+| 04:40–05:00 | Return to the app’s empty conversation before the next prompt. |
+| 05:00–05:25 | Enter the total-loss question for claim `CL-26-0002389`; the answer appears by about 05:20. |
+| 05:25–05:30 | Show the assessed payable amount, ₹274,000, and its policy/database citations. |
+| 05:30–06:31.7 | Closing summary, spoken 110/110 automated-score claim, future improvements and thank-you. |
 
-Use the private recording guide for the exact synthetic demo prompts. Voice is judged from the recording, not the automated scorer. The prior public revision scored 110/110, and the new UI patch passed 110/110 locally. Verify the latest deployed revision before recording. Video link, actual D9 demonstration and final submission remain pending.
+The recording shows one policy question asked by voice and one total-loss calculation. The Read aloud control is visible on screen; verify in playback that an assistant-spoken answer is audible before describing voice output as demonstrated.
 
-## Submission
+## Coverage to be aware of
 
-Upload an unlisted video or use an anyone-with-link viewable recording link. Check in an incognito window, then update the README submission table and commit. Do not claim hidden-test accuracy or production authentication.
+The recording does not show a separate standard payout example, privacy refusal, grievance answer from the helpline audio, scanned-circular answer, LLM-origin badge, or retrieval measurements. The 110/110 result is stated in the closing narration, but the scorer report is not shown on screen. Avoid describing these as live demonstrations unless a clip or other submission evidence shows them.
+
+The official brief asks for a scenario from each level, a refusal, one answer from a scan/image/recording, voice in and out for D9, retrieval measurements, repository walkthrough and personal trade-offs. The timestamp index above records what is actually in this clip; use a retake or supplemental recording if you need to demonstrate the missing items.
+
+## Submission checks
+
+- Keep the video publicly viewable by link and test it in a signed-out window.
+- Keep credentials and private participant data off screen.
+- Link the submitted video in the README.
+- Do not claim production authentication or hidden-test accuracy without evidence.
