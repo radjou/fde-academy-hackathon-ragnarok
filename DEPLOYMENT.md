@@ -82,3 +82,10 @@ The live URL and live scorecard are still pending. Do not mark them complete unt
 ## Optional self-hosted alternative
 
 See [SELF_HOSTED.md](SELF_HOSTED.md) for the isolated private canary with Qwen3-4B GGUF / llama.cpp. It requires no OpenRouter key, uses an 8-vCPU/8-GiB single-instance CPU configuration, and must pass cloud validation before replacing the existing deployment. The primary deployment instructions above remain valid for the original endpoint.
+
+
+## Optional HITL feedback memory
+
+The feedback feature is off unless FEEDBACK_DB_PATH is configured. For a local, disposable demo, point it to a writable SQLite file outside Git, and provide FEEDBACK_REVIEW_TOKEN from a secret manager. The human reviewer uses GET /review/pending and POST /review/{answer_id}; the UI helpful / needs-review controls only submit feedback and cannot approve.
+
+Cloud Run's container filesystem and /tmp are ephemeral. Do not use those paths for durable learning: approved answers may be lost when an instance is replaced or scaled to zero. Do not place SQLite on a shared Cloud Storage FUSE mount. Use a supported durable single-writer storage design or move this isolated store to Cloud SQL before relying on cross-revision persistence. This feature branch does not change the deployed service or its secrets. Full details are in HITL_FEEDBACK.md.

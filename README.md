@@ -69,3 +69,8 @@ LaneSure runs the open-source Qwen3-4B model locally inside the Cloud Run servic
 ## Optional self-hosted Qwen3-4B
 
 The locally validated CPU-only model candidate runs without OpenRouter via llama.cpp on private loopback. See [SELF_HOSTED.md](SELF_HOSTED.md) for local and private cloud-canary setup and [EVALUATION.md](EVALUATION.md) for measured 8/8 model probes, 58 passing local unit tests and 110/110 official automated points. The public self-hosted candidate is now validated at 110/110 live; the old hosted service remains separate. Latest UI is visible on the final public URL; the official scorer was rerun against that URL. Latest local validation: 58/58 unit tests and 110/110 automated points. See [VIDEO_WALKTHROUGH.md](VIDEO_WALKTHROUGH.md) for the architecture diagram and recording checklist. The walkthrough is linked in the submission table; the Drive folder and playback were verified; D9 is included in the video per participant confirmation, and judging remains pending. The previous observed recording length was 6:32; the brief requests 8–10 minutes. See the [requirements audit](REQUIREMENTS_AUDIT.md) for remaining gaps.
+
+
+## Optional human review and feedback memory
+
+The optional HITL path records safe, cited generic model answers in a separate feedback database for review. A human must approve an entry before reuse, and reuse requires the same question, role, and retrieved-evidence fingerprint. It does not alter the four-field /ask response or claims database. The feature is disabled by default. See [HITL_FEEDBACK.md](HITL_FEEDBACK.md) for configuration, reviewer endpoints, privacy boundaries, and Cloud Run persistence notes.

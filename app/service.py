@@ -9,6 +9,7 @@ from retrieval import Retriever
 from model import answer_from_evidence
 from audio import call_deadline
 from evidence import annotations, entries, source, by_claim, authorized, approval_override, intimation_override, siu_finding
+from feedback_memory import enabled as feedback_enabled, evidence_snapshot, lookup_approved, remember_pending
 
 def response(answer,value=None,sources=(),refused=False):
     return dict(answer=answer,value=value,sources=list(sources),refused=refused)
@@ -85,7 +86,10 @@ def handle(req,http_response=None):
         identity(req.user)
         result=route(req,deadline)
         origin=result.pop("_answer_origin","system")
-        if http_response is not None:http_response.headers["X-Answer-Origin"]=origin
+        feedback_id=result.pop("_feedback_id",None)
+        if http_response is not None:
+            http_response.headers["X-Answer-Origin"]=origin
+            if feedback_id:http_response.headers["X-Feedback-ID"]=feedback_id
         return mask_final(result)
     except Denied as e:
         if http_response is not None:http_response.headers["X-Answer-Origin"]="system"
@@ -287,8 +291,27 @@ def route(req,deadline):
     if cid or pid:return not_found("This claim-specific question requires a verified supported operation; no guess will be made.")
     chunks=retriever().search(raw,version=v,limit=12,files=["Policy_Wording","Addon_Covers","Manual","Surveyor_Guidelines","SOP","Grievance_Redressal"])
     if chunks:
+        # The optional feedback store is isolated from claims data and must never
+        # interrupt the established retrieval/model path if unavailable.
+        context_hash=context_snapshot=None
+        if feedback_enabled():
+            try:
+                context_hash,context_snapshot=evidence_snapshot(chunks)
+                cached,answer_id=lookup_approved(raw,u.role,context_hash)
+                if cached:
+                    cached["_answer_origin"]="human-approved"
+                    cached["_feedback_id"]=answer_id
+                    return cached
+            except Exception:
+                logging.warning("Optional feedback memory lookup unavailable",exc_info=True)
         model=answer_from_evidence(raw,chunks,deadline)
         if model:
             model["_answer_origin"]="llm"
+            if context_hash and context_snapshot:
+                try:
+                    answer_id=remember_pending(raw,u.role,u.id,req.conversation_id,context_hash,context_snapshot,model)
+                    if answer_id:model["_feedback_id"]=answer_id
+                except Exception:
+                    logging.warning("Optional feedback memory write unavailable",exc_info=True)
             return model
     return not_found()
