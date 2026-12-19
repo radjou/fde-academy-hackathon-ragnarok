@@ -80,3 +80,7 @@ Ran the unchanged original official runner and scorer from the private local kit
 ## 2026-12-19 — Final chat panel and recording prep
 
 UI commit `1fba2de`: the conversation now occupies a bounded scrollable chat panel with an integrated pill-shaped text composer, in-field microphone, round paper-plane send button, and automatic scroll within the conversation. Role isolation, origin badge, evidence chips, read aloud, refusal and input clearing retained. HTML structure parsed successfully; 58/58 local unit tests; real local Qwen backend + simulated DOM JS integration passed; official local scorer 53/53 requests, 44/44 scenarios, 110/110 automated points. Actual browser layout/microphone/playback still must be checked by the user. The prior public revision scored 110/110, but the latest UI and answer-echo fix require redeployment to the existing public canary. `VIDEO_WALKTHROUGH.md` gives the architecture and recording checklist; exact demo prompts and narration are separately held in a private recording script. D9, video link and final submission remain pending.
+
+## 2026-12-19 — Final live submission URL
+
+Current primary submission endpoint: https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/. Updated README submission table (commit `1cf5579`). Public homepage verified loading the latest chat panel and header “Radjou S (Cohort 3) demo”. Earlier Cloud Run URL retained in historical score evidence; the automated scorer was not rerun against this new URL. Google Drive walkthrough link and participant-confirmed D9 status are unchanged.
