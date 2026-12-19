@@ -74,7 +74,7 @@ def _safe_question(question: str) -> bool:
     if not q or len(q) > 1000:
         return False
     # Keep personally identifying and record-specific requests out of this store.
-    if re.search(r"\bCL[- ]?\d{4,}\b|\bPOL[- ]?\d{4,}\b", q, re.I):
+    if re.search(r"\bCL[- ]?\d{2}[- ]?\d{4,}\b|\bPOL[- ]?\d{4,}\b", q, re.I):
         return False
     if re.search(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", q, re.I):
         return False
