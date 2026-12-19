@@ -26,7 +26,7 @@ class FeedbackMemoryTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_pending_answer_is_not_reused_until_approved(self):
-        answer_id = memory.remember_pending(self.question, "claims_executive",
+        answer_id = memory.remember_pending(self.question, "claims_executive", "ST-003", "test-conversation",
                                             self.context_hash, self.context, self.answer)
         self.assertIsNotNone(answer_id)
         self.assertEqual(memory.pending_items()[0]["answer"], self.answer)
@@ -51,7 +51,7 @@ class FeedbackMemoryTests(unittest.TestCase):
         answer_id = memory.remember_pending(self.question, "claims_executive",
                                             self.context_hash, self.context, self.answer)
         memory.review_answer(answer_id, "approve", "reviewer-1")
-        self.assertTrue(memory.record_user_feedback(answer_id, "ST-003", False, "Please check clause"))
+        self.assertTrue(memory.record_user_feedback(answer_id, "ST-OTHER", False, "Please check clause"))
         self.assertIsNone(memory.lookup_approved(self.question, "claims_executive",
                                                  self.context_hash)[0])
         memory.review_answer(answer_id, "reject", "reviewer-2")
@@ -60,9 +60,9 @@ class FeedbackMemoryTests(unittest.TestCase):
 
     def test_sensitive_or_record_specific_question_is_not_saved(self):
         self.assertIsNone(memory.remember_pending("What is CL-26-004802 status?",
-            "claims_executive", self.context_hash, self.context, self.answer))
+            "claims_executive", "ST-003", "test-conversation", self.context_hash, self.context, self.answer))
         self.assertIsNone(memory.remember_pending("Call me at +91 9876543210",
-            "claims_executive", self.context_hash, self.context, self.answer))
+            "claims_executive", "ST-003", "test-conversation", self.context_hash, self.context, self.answer))
 
     def test_disabled_memory_is_a_noop(self):
         with patch.dict(os.environ, {"FEEDBACK_DB_PATH": ""}):
