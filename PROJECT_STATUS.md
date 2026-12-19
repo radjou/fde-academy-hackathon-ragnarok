@@ -86,3 +86,7 @@ Added `Radjou S (Cohort 3) demo` next to LaneSure – Claims Desk in the top bar
 ## 2026-12-19 — D9 recording confirmation
 
 Participant confirmed the voice demonstration is included in the uploaded walkthrough video. README now records D9 as included in the recording, awaiting evaluator review. No separate recording is needed for D9. Automated score remains 110/110, with up to 4 additional D9 points subject to judging; the assistant has not independently reviewed the entire video.
+
+## 2026-12-19 — Final live submission URL
+
+Current primary submission endpoint: https://lanesure-selfhosted-canary-335139763249.asia-south1.run.app/. Updated README submission table (commit `1cf5579`). Public homepage verified loading the latest chat panel and header “Radjou S (Cohort 3) demo”. Earlier Cloud Run URL retained in historical score evidence; the automated scorer was not rerun against this new URL. Google Drive walkthrough link and participant-confirmed D9 status are unchanged.
