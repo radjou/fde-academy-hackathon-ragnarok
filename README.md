@@ -23,7 +23,11 @@ Start with [BRD.md](BRD.md), [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJ
 
 ## How it works
 
-[Architecture diagram and recording walkthrough](VIDEO_WALKTHROUGH.md). The router checks the supplied authenticated identity and role before choosing read-only queries, deterministic rules or evidence retrieval with the private Qwen model; it returns the same four-field API in every supported route.
+![LaneSure Claims Intelligence architecture diagram](docs/lanesure-architecture.svg)
+
+The request flow verifies the demo identity and role, then routes claim lookups and payout calculations to read-only database queries and deterministic rules. Policy questions use retrieved, cited passages with the self-hosted Qwen3-4B model to write an evidence-grounded response. Users can type or speak a question and optionally hear the response read aloud.
+
+[Detailed architecture and recording walkthrough](VIDEO_WALKTHROUGH.md).
 
 ## Build milestones
 
