@@ -137,7 +137,7 @@ def remember_pending(question: str, role: str, user_id: str, conversation_id: st
     payload = {key: answer.get(key) for key in ("answer", "value", "sources", "refused")}
     answer_id = uuid.uuid4().hex
     now = datetime.now(timezone.utc).isoformat()
-    with _connect() as db:
+    with _database() as db:
         db.execute("""
             INSERT INTO answer_memory
                 (answer_id,question,normalized_question,role,context_hash,evidence_context,
@@ -153,7 +153,7 @@ def record_user_feedback(answer_id: str, user_id: str, helpful: bool,
                          comment: str | None = None) -> bool:
     if not enabled() or not re.fullmatch(r"[0-9a-f]{32}", answer_id or ""):
         return False
-    with _connect() as db:
+    with _database() as db:
         cursor = db.execute("""
             UPDATE answer_memory
             SET user_feedback=?, user_comment=?,
@@ -168,7 +168,7 @@ def pending_items(limit: int = 50) -> list[dict]:
     if not enabled():
         raise RuntimeError("Feedback memory is disabled")
     limit = max(1, min(int(limit), 100))
-    with _connect() as db:
+    with _database() as db:
         rows = db.execute("""
             SELECT answer_id, question, role, context_hash, evidence_context,
                    answer_json, user_feedback, user_comment, created_at
@@ -187,7 +187,7 @@ def review_answer(answer_id: str, decision: str, reviewer_id: str,
     if not enabled() or decision not in ("approve", "reject"):
         return False
     now = datetime.now(timezone.utc).isoformat()
-    with _connect() as db:
+    with _database() as db:
         cursor = db.execute("""
             UPDATE answer_memory
             SET status=?, reviewer_id=?, reviewer_note=?, reviewed_at=?
