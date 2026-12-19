@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920" role="img" aria-labelledby="title desc">
+<title id="title">LaneSure Claims Intelligence architecture</title><desc id="desc">A secure request flow routes typed or spoken questions through identity and privacy checks to deterministic claim data and calculations or to evidence retrieval and self-hosted Qwen3-4B answer generation. Responses include answers, values, citations, refusal state and optional read aloud.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080706"/><stop offset="1" stop-color="#17100d"/></linearGradient>
+ <linearGradient id="ember" x2="1"><stop stop-color="#640300"/><stop offset=".48" stop-color="#CC2600"/><stop offset=".82" stop-color="#EA5A15"/><stop offset="1" stop-color="#E9BC8D"/></linearGradient>
+ <linearGradient id="card" x2="0" y2="1"><stop stop-color="#201815"/><stop offset="1" stop-color="#100e0d"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+ <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#EA5A15"/></marker>
+ <style>
+ text{font-family:Inter,Arial,sans-serif;fill:#f4efe7}.muted{fill:#a79b91}.dim{fill:#80746c}.cap{font-size:15px;letter-spacing:2.4px;font-weight:700}.head{font-size:23px;font-weight:700}.body{font-size:17px}.small{font-size:14px}.line{fill:none;stroke:#EA5A15;stroke-width:3;marker-end:url(#arrow)}.subline{fill:none;stroke:#75635a;stroke-width:2;stroke-dasharray:6 7;marker-end:url(#arrow)}.box{fill:url(#card);stroke:#51423a;stroke-width:1.5}.pill{fill:#24140e;stroke:#994015;stroke-width:1}
+ </style>
+</defs>
+<rect width="1600" height="920" rx="30" fill="url(#bg)"/>
+<ellipse cx="800" cy="170" rx="430" ry="150" fill="#990b00" opacity=".12" filter="url(#glow)"/>
+<rect x="24" y="24" width="1552" height="872" rx="24" fill="none" stroke="#5a4c44" stroke-opacity=".6"/>
+<text x="72" y="88" class="cap" fill="#E9BC8D">LANESURE GENERAL INSURANCE · CLAIMS DESK</text>
+<text x="72" y="137" font-size="36" font-weight="750">Evidence in. Trustworthy answer out.</text>
+<text x="72" y="169" class="body muted">A read-only assistant with role checks, deterministic claim rules, sourced retrieval and self-hosted Qwen3-4B.</text>
+<!-- inputs -->
+<rect x="72" y="235" width="290" height="184" rx="20" class="box"/>
+<circle cx="115" cy="278" r="22" fill="url(#ember)"/><path d="M108 278h14M115 271v14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<text x="151" y="285" class="head">Question</text>
+<text x="100" y="330" class="body">Typed text</text><text x="100" y="365" class="body">Browser microphone</text>
+<text x="100" y="398" class="small muted">Speech recognition → text</text>
+<!-- security -->
+<rect x="420" y="235" width="290" height="184" rx="20" class="box"/>
+<path d="M465 258 490 267v20c0 18-12 29-25 35-13-6-25-17-25-35v-20Z" fill="#22140e" stroke="#EA5A15" stroke-width="2"/><path d="m453 286 8 8 15-17" fill="none" stroke="#E9BC8D" stroke-width="2.5"/>
+<text x="508" y="285" class="head">Safety gate</text>
+<text x="450" y="337" class="body">Verify ID + desk role</text><text x="450" y="371" class="body">Scope access · mask PII</text>
+<text x="450" y="402" class="small muted">Refuse restricted or unsafe requests</text>
+<!-- router -->
+<rect x="770" y="235" width="290" height="184" rx="20" fill="#24130f" stroke="#b74720" stroke-width="2"/>
+<circle cx="815" cy="278" r="21" fill="url(#ember)"/><path d="M805 278h20m-7-7 7 7-7 7" stroke="#fff" stroke-width="2.5" fill="none"/>
+<text x="852" y="285" class="head">Route question</text>
+<text x="800" y="341" class="body">Pick the right answer path</text>
+<text x="800" y="377" class="small muted">Claims · policy · refusal</text>
+<!-- sources -->
+<rect x="72" y="546" width="290" height="190" rx="20" class="box"/>
+<path d="M105 585h36v46h-36zM113 577h36v46" fill="#21130e" stroke="#C94419" stroke-width="2"/>
+<text x="165" y="595" class="head">Evidence room</text>
+<text x="100" y="659" class="body">Policies · scans · images</text><text x="100" y="692" class="body">Word · Excel · call transcript</text>
+<text x="100" y="721" class="small muted">Chunks carry file + clause/page</text>
+<!-- retrieval -->
+<rect x="420" y="546" width="290" height="190" rx="20" class="box"/>
+<circle cx="468" cy="589" r="18" fill="none" stroke="#E9BC8D" stroke-width="3"/><path d="m482 603 13 13" stroke="#E9BC8D" stroke-width="4" stroke-linecap="round"/>
+<text x="510" y="595" class="head">Find evidence</text>
+<text x="450" y="659" class="body">Hybrid lexical search</text><text x="450" y="692" class="body">Select relevant passages</text>
+<text x="450" y="721" class="small muted">Keep source citations attached</text>
+<!-- model -->
+<rect x="770" y="546" width="290" height="190" rx="20" fill="#21130f" stroke="#B64A26" stroke-width="1.8"/>
+<circle cx="818" cy="588" r="22" fill="url(#ember)"/><path d="M807 584h22M807 592h22" stroke="white" stroke-width="2"/>
+<text x="855" y="595" class="head">Qwen3-4B</text>
+<text x="800" y="659" class="body">Self-hosted · llama.cpp</text><text x="800" y="692" class="body">Writes from retrieved evidence</text>
+<text x="800" y="721" class="small muted">No OpenRouter / Nemotron</text>
+<!-- deterministic -->
+<rect x="1120" y="235" width="400" height="225" rx="20" class="box"/>
+<ellipse cx="1167" cy="280" rx="23" ry="10" fill="#30170f" stroke="#EA5A15" stroke-width="2"/><path d="M1144 280v27c0 6 10 11 23 11s23-5 23-11v-27M1144 294c0 6 10 11 23 11s23-5 23-11" fill="none" stroke="#EA5A15" stroke-width="2"/>
+<text x="1210" y="285" class="head">Read-only data + rules</text>
+<text x="1150" y="354" class="body">Claim and policy lookups</text><text x="1150" y="389" class="body">Deterministic payout math</text>
+<text x="1150" y="425" class="small muted">No model-generated SQL or approval</text>
+<!-- response -->
+<rect x="1120" y="546" width="400" height="190" rx="20" fill="#201713" stroke="#874421" stroke-width="1.5"/>
+<text x="1150" y="592" class="head">One structured response</text>
+<rect x="1150" y="618" width="90" height="35" rx="17" class="pill"/><text x="1170" y="641" class="small">Answer</text>
+<rect x="1250" y="618" width="84" height="35" rx="17" class="pill"/><text x="1271" y="641" class="small">Value</text>
+<rect x="1344" y="618" width="130" height="35" rx="17" class="pill"/><text x="1361" y="641" class="small">Sources</text>
+<text x="1150" y="695" class="body muted">Refusal flag · LLM origin badge</text>
+<text x="1150" y="721" class="small muted">Citations shown in the conversation</text>
+<!-- UI -->
+<rect x="420" y="800" width="640" height="58" rx="29" fill="url(#ember)"/>
+<text x="480" y="837" font-size="19" font-weight="700">LaneSure chat · visible evidence · optional Read aloud</text>
+<!-- arrows main -->
+<path d="M362 327h50" class="line"/><path d="M710 327h50" class="line"/>
+<!-- router deterministic down/right -->
+<path d="M1060 282h35q25 0 25-25v0q0-22 22-22" class="line"/>
+<path d="M1060 367h34q25 0 25 26v0q0 25 22 25" class="subline"/>
+<!-- data to retrieval / qwen -->
+<path d="M362 640h50" class="line"/><path d="M710 640h50" class="line"/>
+<!-- routes to evidence search -->
+<path d="M855 419v115" class="line"/>
+<!-- routes direct to deterministic with branch -->
+<path d="M990 419v56h330v-9" class="subline"/>
+<!-- responses into final output -->
+<path d="M915 736v42q0 22-25 22h-78" class="line"/>
+<path d="M1320 460v60q0 26-25 26h-75" class="line"/>
+<!-- footer -->
+<text x="72" y="860" class="small dim">Authentication is simulated with synthetic demo identities; production requires a verified identity provider.</text>
+</svg>
